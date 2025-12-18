@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ürün Formu Seçimi | Karar Destek Sistemi</title>
+    <link rel="stylesheet" href="css/urun-formu.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <a href="/" class="back-btn">← Ana Sayfa</a>
+                <h1>🍓 Ürün Formu Seçimi: Taze vs Dondurulmuş</h1>
+            </div>
+            <div class="header-right">
+                <span class="update-time" id="update-time">Son güncelleme: -</span>
+            </div>
+        </header>
+
+        <!-- Giriş Parametreleri -->
+        <section class="giris-panel">
+            <h2>📊 Analiz Parametresi</h2>
+            <div class="giris-form">
+                <div class="form-group">
+                    <label for="miktar-input">Üretim Miktarı (kg)</label>
+                    <input type="range" id="miktar-slider" min="100" max="10000" value="1000" step="100">
+                    <input type="number" id="miktar-input" value="1000" min="100" max="10000" step="100">
+                </div>
+                <button id="hesapla-btn" class="btn-primary">🔄 Hesapla</button>
+            </div>
+        </section>
+
+        <!-- KPI Cards -->
+        <section class="kpi-section">
+            <div class="kpi-card taze">
+                <div class="kpi-icon">🍓</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">TAZE Net Kâr</span>
+                    <span class="kpi-value" id="taze-kar">-</span>
+                </div>
+            </div>
+            <div class="kpi-card dondurulmus">
+                <div class="kpi-icon">❄️</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">DONDURULMUŞ Net Kâr</span>
+                    <span class="kpi-value" id="dondurulmus-kar">-</span>
+                </div>
+            </div>
+            <div class="kpi-card fark">
+                <div class="kpi-icon">📊</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Kâr Farkı</span>
+                    <span class="kpi-value" id="kar-farki">-</span>
+                </div>
+            </div>
+            <div class="kpi-card oneri">
+                <div class="kpi-icon">✅</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Önerilen Form</span>
+                    <span class="kpi-value" id="onerilen-form">-</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ana İçerik -->
+        <main class="main-content">
+            <!-- Sol: Karşılaştırma Tablosu -->
+            <section class="karsilastirma-section">
+                <h2>📋 Detaylı Karşılaştırma</h2>
+                <table class="karsilastirma-tablo">
+                    <thead>
+                        <tr>
+                            <th>Metrik</th>
+                            <th class="taze-col">🍓 TAZE</th>
+                            <th class="dondurulmus-col">❄️ DONDURULMUŞ</th>
+                            <th>Fark</th>
+                        </tr>
+                    </thead>
+                    <tbody id="karsilastirma-body">
+                        <tr>
+                            <td colspan="4" class="loading">Yükleniyor...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Sağ: Grafikler -->
+            <section class="grafik-section">
+                <div class="grafik-card">
+                    <h3>📊 Net Kâr Karşılaştırması</h3>
+                    <canvas id="kar-chart"></canvas>
+                </div>
+                <div class="grafik-card">
+                    <h3>🔥 Fire & Maliyet Dağılımı</h3>
+                    <canvas id="maliyet-chart"></canvas>
+                </div>
+            </section>
+        </main>
+
+        <!-- Kar Eğrisi -->
+        <section class="egri-section">
+            <h2>📈 Miktar Bazlı Kâr Eğrisi</h2>
+            <div class="egri-container">
+                <canvas id="egri-chart"></canvas>
+            </div>
+        </section>
+
+        <!-- Karar Özeti -->
+        <section class="karar-ozeti" id="karar-ozeti">
+            <h2>🎯 Karar Özeti</h2>
+            <div class="ozet-icerik" id="karar-ozeti-icerik">
+                <p>Analiz bekleniyor...</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/urun-formu.js?v=1.0.0"></script>
+</body>
+</html>
+

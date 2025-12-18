@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karar Destek Sistemi - Tüm Modüller Dashboard</title>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Leaflet.js for maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>🎯 Karar Destek Sistemi - Tüm Modüller</h1>
+                <p class="subtitle">Işıklılar Firması - İhracat Müdürü Dashboard</p>
+                <div class="header-actions">
+                    <a href="/" class="btn-home">🏠 Ana Sayfa</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="tab-container">
+            <div class="tab-header">
+                <button class="tab-btn active" data-tab="kur-riski">
+                    💰 Kur Riski
+                </button>
+                <button class="tab-btn" data-tab="fiyatlandirma">
+                    📊 Fiyatlandırma
+                </button>
+                <button class="tab-btn" data-tab="vergi-optimizasyon">
+                    📈 Vergi Optimizasyonu
+                </button>
+                <button class="tab-btn" data-tab="pazar-onceliklendirme">
+                    🌍 Pazar Önceliklendirme
+                </button>
+                <button class="tab-btn" data-tab="sozlesme-finansman">
+                    📋 Sözleşme Finansmanı
+                </button>
+                <button class="tab-btn" data-tab="uretim-kapasite">
+                    🏭 Üretim Kapasitesi
+                </button>
+            </div>
+
+            <!-- Tab Contents -->
+            <div class="tab-content active" id="tab-kur-riski">
+                <iframe src="/kur-riski" frameborder="0" class="module-iframe"></iframe>
+            </div>
+
+            <div class="tab-content" id="tab-fiyatlandirma">
+                <iframe src="/fiyatlandirma" frameborder="0" class="module-iframe"></iframe>
+            </div>
+
+            <div class="tab-content" id="tab-vergi-optimizasyon">
+                <iframe src="/vergi-optimizasyon" frameborder="0" class="module-iframe"></iframe>
+            </div>
+
+            <div class="tab-content" id="tab-pazar-onceliklendirme">
+                <iframe src="/pazar-onceliklendirme" frameborder="0" class="module-iframe"></iframe>
+            </div>
+
+            <div class="tab-content" id="tab-sozlesme-finansman">
+                <iframe src="/sozlesme-finansman" frameborder="0" class="module-iframe"></iframe>
+            </div>
+
+            <div class="tab-content" id="tab-uretim-kapasite">
+                <iframe src="/uretim-kapasite" frameborder="0" class="module-iframe"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/dashboard-unified.js"></script>
+</body>
+</html>
+

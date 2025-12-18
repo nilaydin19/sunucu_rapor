@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Üretim Planlama - Karar Destek Sistemi</title>
+    <link rel="stylesheet" href="/css/uretim-kapasite.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>📊 Üretim Planlama Karar Destek Sistemi</h1>
+                <a href="/" class="back-btn">← Ana Sayfa</a>
+            </div>
+            <p class="subtitle">İhracat talebine göre üretim kapasitesi planlaması</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-navigation">
+            <button class="tab-btn active" data-tab="turkiye" onclick="tabDegistir('turkiye')">
+                🇹🇷 Türkiye Analizi
+            </button>
+            <button class="tab-btn" data-tab="yeni-pazar" onclick="tabDegistir('yeni-pazar')">
+                🌍 Yeni Pazar Açılımı
+            </button>
+        </nav>
+
+        <!-- TAB 1: Türkiye Analizi -->
+        <section id="turkiye-tab" class="tab-content active">
+            <!-- KPI Kartları -->
+            <div class="kpi-section">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🏭</div>
+                        <div class="kpi-content">
+                            <h3>Mevcut Kapasite</h3>
+                            <p class="kpi-value" id="kpi-kapasite">--</p>
+                            <span class="kpi-unit">Ton</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon">📊</div>
+                        <div class="kpi-content">
+                            <h3>2025 Türkiye Talebi</h3>
+                            <p class="kpi-value" id="kpi-talep-2025">--</p>
+                            <span class="kpi-unit">Ton</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card highlight">
+                        <div class="kpi-icon">📈</div>
+                        <div class="kpi-content">
+                            <h3>Ort. Yıllık Artış</h3>
+                            <p class="kpi-value" id="kpi-artis-orani">--</p>
+                            <span class="kpi-unit">%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🔮</div>
+                        <div class="kpi-content">
+                            <h3>2026 Tahmini Talep</h3>
+                            <p class="kpi-value" id="kpi-tahmin-2026">--</p>
+                            <span class="kpi-unit">Ton</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grafikler -->
+            <div class="charts-section">
+                <div class="chart-row">
+                    <div class="chart-card">
+                        <h3>📈 5 Yıllık Talep Trendi (2021-2025) + 2026 Tahmini</h3>
+                        <canvas id="trend-chart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3>📊 Yıllık Artış Oranları (%)</h3>
+                        <canvas id="artis-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-row">
+                    <div class="chart-card wide">
+                        <h3>🏭 Kapasite vs Talep Karşılaştırması</h3>
+                        <canvas id="kapasite-talep-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Karar Özeti -->
+            <div class="karar-ozeti" id="karar-ozeti-turkiye">
+                <h3>💡 Karar Özeti</h3>
+                <div class="ozet-content" id="ozet-content-turkiye">
+                    Veriler yükleniyor...
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: Yeni Pazar Açılımı -->
+        <section id="yeni-pazar-tab" class="tab-content">
+            <!-- Ülke Seçimi -->
+            <div class="ulke-secim-section">
+                <h3>🌍 Hedef Pazar Seçimi</h3>
+                <p class="aciklama">İhracat yapmak istediğiniz ülkeleri seçin. Mevcut Türkiye talebine ek olarak toplam üretim ihtiyacı hesaplanacaktır.</p>
+                
+                <div class="ulke-liste-container">
+                    <div id="ulke-listesi" class="ulke-checkbox-grid">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+                
+                <button class="hesapla-btn" onclick="yeniPazarHesapla()">
+                    📊 Senaryo Hesapla
+                </button>
+            </div>
+
+            <!-- Senaryo Sonuçları -->
+            <div id="senaryo-sonuclari" class="senaryo-sonuclari hidden">
+                <!-- KPI Kartları -->
+                <div class="kpi-section">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon">🇹🇷</div>
+                            <div class="kpi-content">
+                                <h3>Türkiye Talebi</h3>
+                                <p class="kpi-value" id="kpi-turkiye-talep">--</p>
+                                <span class="kpi-unit">Ton</span>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card">
+                            <div class="kpi-icon">🌍</div>
+                            <div class="kpi-content">
+                                <h3>Yeni Pazarlar Talebi</h3>
+                                <p class="kpi-value" id="kpi-yeni-pazar-talep">--</p>
+                                <span class="kpi-unit">Ton</span>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card highlight">
+                            <div class="kpi-icon">📊</div>
+                            <div class="kpi-content">
+                                <h3>Toplam Talep</h3>
+                                <p class="kpi-value" id="kpi-toplam-talep">--</p>
+                                <span class="kpi-unit">Ton</span>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card" id="kpi-kapasite-durumu-card">
+                            <div class="kpi-icon">⚠️</div>
+                            <div class="kpi-content">
+                                <h3>Kapasite Durumu</h3>
+                                <p class="kpi-value" id="kpi-kapasite-durumu">--</p>
+                                <span class="kpi-unit" id="kpi-kapasite-acik">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grafikler -->
+                <div class="charts-section">
+                    <div class="chart-row">
+                        <div class="chart-card">
+                            <h3>📊 Pazar Bazlı Talep Dağılımı</h3>
+                            <canvas id="pazar-dagilim-chart"></canvas>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <h3>🏭 Kapasite vs Toplam Talep</h3>
+                            <canvas id="kapasite-senaryo-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Karar Özeti -->
+                <div class="karar-ozeti" id="karar-ozeti-pazar">
+                    <h3>💡 Yatırım Kararı</h3>
+                    <div class="ozet-content" id="ozet-content-pazar">
+                        Senaryo hesaplanıyor...
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="/js/uretim-kapasite.js"></script>
+</body>
+</html>

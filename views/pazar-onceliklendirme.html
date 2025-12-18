@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pazar Önceliklendirme - Karar Destek Sistemi</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pazar-onceliklendirme.css?v=1.0.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <div class="header-content">
+                <div class="header-top">
+                    <div>
+                        <h1>🌍 Pazar Önceliklendirme Dashboard</h1>
+                        <p class="subtitle">Mevcut pazarlarınızı analiz edin ve önceliklendirin</p>
+                    </div>
+                    <a href="/" class="btn-back">← Ana Sayfa</a>
+                </div>
+                <div class="ihracat-badge">
+                    <span class="badge-item">📍 Menşe: Mısır</span>
+                    <span class="badge-item">📦 Ürün: Çilek</span>
+                    <span class="badge-item">⏱️ Zaman: 6-12 Ay</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="pazar-main">
+            <!-- KPI Kartları -->
+            <div class="kpi-kartlari">
+                <div class="kpi-kart">
+                    <div class="kpi-header">
+                        <span class="kpi-icon">🌐</span>
+                        <span class="kpi-label">Toplam Pazar Hacmi</span>
+                    </div>
+                    <div class="kpi-deger" id="kpi-toplam-talep">-</div>
+                    <div class="kpi-meta">Ton</div>
+                </div>
+                
+                <div class="kpi-kart">
+                    <div class="kpi-header">
+                        <span class="kpi-icon">⚠️</span>
+                        <span class="kpi-label">Ortalama Risk Skoru</span>
+                    </div>
+                    <div class="kpi-deger" id="kpi-ortalama-risk">-</div>
+                    <div class="kpi-meta">1-10 arası</div>
+                </div>
+                
+                <div class="kpi-kart">
+                    <div class="kpi-header">
+                        <span class="kpi-icon">🚚</span>
+                        <span class="kpi-label">Ortalama Lojistik</span>
+                    </div>
+                    <div class="kpi-deger" id="kpi-ortalama-lojistik">-</div>
+                    <div class="kpi-meta">USD</div>
+                </div>
+                
+                <div class="kpi-kart success">
+                    <div class="kpi-header">
+                        <span class="kpi-icon">⭐</span>
+                        <span class="kpi-label">Yüksek Öncelikli Ülke</span>
+                    </div>
+                    <div class="kpi-deger" id="kpi-yuksek-oncelik">-</div>
+                    <div class="kpi-meta">Adet</div>
+                </div>
+            </div>
+
+            <!-- Dünya Haritası -->
+            <div class="harita-section">
+                <div class="section-header">
+                    <h2 class="section-title">🌍 Dünya Pazar Haritası</h2>
+                    <p class="section-description">Ülkelere tıklayarak detaylı analiz görüntüleyin</p>
+                </div>
+                <div id="harita-wrapper" class="harita-wrapper">
+                    <div id="dunya-haritasi" class="dunya-haritasi"></div>
+                    <div class="harita-legend">
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #38a169;"></span>
+                            <span>Yüksek Öncelik</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #f6ad55;"></span>
+                            <span>Orta Öncelik</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #e53e3e;"></span>
+                            <span>Düşük Öncelik</span>
+                        </div>
+                    </div>
+                    <div class="harita-loading" style="display: none;">
+                        <div class="loading-spinner"></div>
+                        <p>Harita yükleniyor...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grafikler -->
+            <div class="grafik-container">
+                <div class="grafik-kart full-width">
+                    <div class="grafik-header">
+                        <h3>📊 Bubble Chart - Risk vs Lojistik Maliyeti</h3>
+                        <p class="grafik-subtitle">Bubble boyutu: Talep Hacmi</p>
+                    </div>
+                    <canvas id="bubble-chart"></canvas>
+                </div>
+                
+                <div class="grafik-kart">
+                    <div class="grafik-header">
+                        <h3>📈 Top 10 Ülke - Öncelik Skorları</h3>
+                        <p class="grafik-subtitle">En yüksek pazar cazibesi</p>
+                    </div>
+                    <canvas id="bar-chart"></canvas>
+                </div>
+                
+                <div class="grafik-kart">
+                    <div class="grafik-header">
+                        <h3>🎯 Radar Chart - Kriterler Karşılaştırması</h3>
+                        <p class="grafik-subtitle">Seçili ülke vs Ortalama</p>
+                    </div>
+                    <canvas id="radar-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Detaylı Tablo -->
+            <div class="tablo-section">
+                <div class="section-header">
+                    <h2 class="section-title">📋 Tüm Ülkeler - Detaylı Analiz</h2>
+                    <div class="tablo-filtreler">
+                        <select id="oncelik-filtre" class="form-input">
+                            <option value="">Tüm Öncelikler</option>
+                            <option value="YÜKSEK">Yüksek Öncelik</option>
+                            <option value="ORTA">Orta Öncelik</option>
+                            <option value="DÜŞÜK">Düşük Öncelik</option>
+                        </select>
+                        <button class="btn-secondary" onclick="exportTable()">📥 CSV İndir</button>
+                    </div>
+                </div>
+                <div class="tablo-container">
+                    <table id="ulkeler-tablosu" class="ulkeler-tablosu">
+                        <thead>
+                            <tr>
+                                <th>Ülke</th>
+                                <th>Öncelik</th>
+                                <th>Pazar Skoru</th>
+                                <th>Talep (Ton)</th>
+                                <th>Risk Skoru</th>
+                                <th>Lojistik (USD)</th>
+                                <th>İthalat Hacmi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablo-body">
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 40px; color: #718096;">
+                                    Yükleniyor...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Karar Özeti -->
+            <div id="karar-ozeti" class="karar-ozeti">
+                <h3>💡 Karar Özeti</h3>
+                <div id="karar-ozeti-icerik" class="ozet-content">
+                    Veriler yükleniyor...
+                </div>
+                <p class="karar-uyari">⚠️ Bu bir öneridir. Son karar yöneticiye aittir.</p>
+            </div>
+
+            <!-- Ülke Detay Paneli (Modal) -->
+            <div id="ulke-detay-panel" class="ulke-detay-panel" style="display: none;">
+                <div class="panel-overlay" onclick="ulkeDetayKapat()"></div>
+                <div class="panel-content">
+                    <div class="panel-header">
+                        <h3 id="panel-ulke-adi">Ülke Detayları</h3>
+                        <button class="panel-close" onclick="ulkeDetayKapat()">×</button>
+                    </div>
+                    <div class="panel-body" id="panel-body">
+                        <div class="loading">Yükleniyor...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/pazar-onceliklendirme.js?v=1.0.0"></script>
+</body>
+</html>
+

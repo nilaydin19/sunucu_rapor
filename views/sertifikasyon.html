@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sertifikasyon ve Kalite Yatırımı | Karar Destek Sistemi</title>
+    <link rel="stylesheet" href="css/sertifikasyon.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <a href="/" class="back-btn">← Ana Sayfa</a>
+                <h1>🏆 Sertifikasyon ve Kalite Yatırımı ROI</h1>
+            </div>
+            <div class="header-right">
+                <span class="update-time" id="update-time">Son güncelleme: -</span>
+            </div>
+        </header>
+
+        <!-- Giriş Parametreleri -->
+        <section class="giris-panel">
+            <h2>📊 Analiz Parametreleri</h2>
+            <div class="giris-form">
+                <div class="form-group">
+                    <label for="yillik-satis">Yıllık Satış Miktarı (Ton)</label>
+                    <input type="number" id="yillik-satis" value="500" min="10" max="10000" step="10">
+                </div>
+                <div class="form-group">
+                    <label for="birim-fiyat">Birim Satış Fiyatı (USD/Ton)</label>
+                    <input type="number" id="birim-fiyat" value="2000" min="500" max="10000" step="100">
+                </div>
+                <button id="hesapla-btn" class="btn-primary">🔄 Analizi Güncelle</button>
+            </div>
+            <div class="duz-cilek-info">
+                <span>💰 Düz Çilek Geliri (Sertifikasız):</span>
+                <strong id="duz-cilek-gelir">1,000,000 USD</strong>
+            </div>
+        </section>
+
+        <!-- KPI Cards -->
+        <section class="kpi-section">
+            <div class="kpi-card highlight">
+                <div class="kpi-icon">🏆</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">En Karlı Sertifika</span>
+                    <span class="kpi-value" id="en-karli-sertifika">-</span>
+                </div>
+            </div>
+            <div class="kpi-card success">
+                <div class="kpi-icon">💰</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Maksimum Ek Kâr</span>
+                    <span class="kpi-value" id="max-ek-kar">-</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">📈</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">En İyi ROI</span>
+                    <span class="kpi-value" id="en-iyi-roi">-</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">✅</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Karlı Sertifika Sayısı</span>
+                    <span class="kpi-value" id="karli-sayi">-</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ana İçerik -->
+        <main class="main-content">
+            <!-- Sol: Sertifika Karşılaştırma Tablosu -->
+            <section class="tablo-section">
+                <div class="section-header">
+                    <h2>📋 Sertifika Karşılaştırma Tablosu</h2>
+                </div>
+                <div class="tablo-container">
+                    <table id="sertifika-tablo">
+                        <thead>
+                            <tr>
+                                <th>Sertifika</th>
+                                <th>Maliyet</th>
+                                <th>Fiyat Primi</th>
+                                <th>Ek Gelir/Ton</th>
+                                <th>Net Kâr</th>
+                                <th>Başa Baş</th>
+                                <th>ROI</th>
+                                <th>Öneri</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablo-body">
+                            <tr>
+                                <td colspan="8" class="loading">Yükleniyor...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Sağ: Grafikler -->
+            <section class="grafik-section">
+                <!-- ROI Karşılaştırma Bar Chart -->
+                <div class="grafik-card">
+                    <h3>📊 Sertifika Net Kâr Karşılaştırması</h3>
+                    <canvas id="kar-karsilastirma-chart"></canvas>
+                </div>
+
+                <!-- Maliyet vs Getiri Bubble Chart -->
+                <div class="grafik-card">
+                    <h3>💹 Maliyet vs Fiyat Primi Analizi</h3>
+                    <canvas id="maliyet-getiri-chart"></canvas>
+                </div>
+            </section>
+        </main>
+
+        <!-- ROI Eğrisi Bölümü -->
+        <section class="roi-egrisi-section">
+            <div class="section-header">
+                <h2>📈 Sertifika ROI Eğrisi</h2>
+                <div class="sertifika-secim">
+                    <label>Sertifika Seç:</label>
+                    <select id="roi-sertifika-select">
+                        <option value="">Yükleniyor...</option>
+                    </select>
+                </div>
+            </div>
+            <div class="roi-chart-container">
+                <canvas id="roi-egrisi-chart"></canvas>
+            </div>
+            <div class="roi-info">
+                <div class="roi-info-item">
+                    <span class="roi-info-label">Başa Baş Noktası:</span>
+                    <span class="roi-info-value" id="basa-bas-ton">- ton</span>
+                </div>
+                <div class="roi-info-item">
+                    <span class="roi-info-label">Sertifika Maliyeti:</span>
+                    <span class="roi-info-value" id="sertifika-maliyet">- USD</span>
+                </div>
+                <div class="roi-info-item">
+                    <span class="roi-info-label">Ton Başına Ek Gelir:</span>
+                    <span class="roi-info-value" id="ton-ek-gelir">- USD</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Karar Özeti -->
+        <section class="karar-ozeti" id="karar-ozeti">
+            <h2>🎯 Karar Özeti</h2>
+            <div class="ozet-icerik" id="karar-ozeti-icerik">
+                <p>Analiz bekleniyor...</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/sertifikasyon.js?v=1.0.0"></script>
+</body>
+</html>
+

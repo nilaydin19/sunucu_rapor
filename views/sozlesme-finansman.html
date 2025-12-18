@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erken Sözleşme Finansmanı - KDS</title>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <link rel="stylesheet" href="/css/sozlesme-finansman.css?v=1.1.0">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>📊 Erken Sözleşme Finansmanı Analizi</h1>
+                <p class="subtitle">Avans ve Fiyat Sabitleme Kararları için Karar Destek Sistemi</p>
+            </div>
+        </header>
+
+        <!-- Sözleşme Seçimi -->
+        <div class="filter-panel">
+            <div class="filter-group">
+                <label for="sozlesme-select">Sözleşme Seçiniz:</label>
+                <select id="sozlesme-select" class="form-select">
+                    <option value="">Yükleniyor...</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="sozlesme-turu-select">Sözleşme Türü Karşılaştırması:</label>
+                <select id="sozlesme-turu-select" class="form-select">
+                    <option value="ERKEN">ERKEN SÖZLEŞME</option>
+                    <option value="ESNEK">ESNEK SÖZLEŞME</option>
+                    <option value="KARSILASTIR">ERKEN vs ESNEK (Karşılaştır)</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="hacim-slider">Hacim (Ton): <span id="hacim-value">10</span></label>
+                <input type="range" id="hacim-slider" min="5" max="50" step="1" value="10" class="slider">
+            </div>
+            <div class="filter-group">
+                <label for="avans-orani-slider">Avans Oranı: <span id="avans-orani-value">3%</span></label>
+                <input type="range" id="avans-orani-slider" min="0" max="10" step="0.5" value="3" class="slider">
+            </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon">💰</div>
+                <div class="kpi-content">
+                    <h3>ROI</h3>
+                    <p class="kpi-value" id="kpi-roi">--</p>
+                    <p class="kpi-label">Yatırım Getirisi</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">📈</div>
+                <div class="kpi-content">
+                    <h3>Net Kar/Zarar</h3>
+                    <p class="kpi-value" id="kpi-net-kar">--</p>
+                    <p class="kpi-label">USD</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">💸</div>
+                <div class="kpi-content">
+                    <h3>Avans Maliyeti</h3>
+                    <p class="kpi-value" id="kpi-avans-maliyet">--</p>
+                    <p class="kpi-label">USD</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">⚖️</div>
+                <div class="kpi-content">
+                    <h3>Break-Even Fiyat</h3>
+                    <p class="kpi-value" id="kpi-break-even">--</p>
+                    <p class="kpi-label">USD/kg</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gauge Chart (Karlılık Göstergesi) -->
+        <div class="chart-section">
+            <div class="chart-card">
+                <h2>📊 Karlılık Göstergesi</h2>
+                <div class="chart-container">
+                    <canvas id="karlilik-gauge"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <!-- Mevsimsel Etkiler - Line Chart -->
+            <div class="chart-card full-width">
+                <h2>📅 Mevsimsel Etkiler - 12 Aylık Karlılık Trendi</h2>
+                <div class="chart-container">
+                    <canvas id="mevsimsel-line-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Senaryo Karşılaştırması -->
+            <div class="chart-card">
+                <h2>📊 Risk Senaryoları</h2>
+                <div class="chart-container">
+                    <canvas id="risk-senaryo-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Sensitivity Matrix (Heatmap) -->
+            <div class="chart-card">
+                <h2>🔥 Piyasa Fiyatı vs Avans Oranı</h2>
+                <div class="chart-container">
+                    <canvas id="sensitivity-matrix"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Karşılaştırma Bölümü -->
+        <div id="karsilastirma-section" class="charts-grid" style="display: none;">
+            <div class="chart-card full-width">
+                <h2>⚖️ ERKEN vs ESNEK Sözleşme Karşılaştırması</h2>
+                <div class="chart-container">
+                    <canvas id="karsilastirma-chart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h2>📊 Farklı Hacim Senaryoları</h2>
+                <div class="chart-container">
+                    <canvas id="hacim-senaryo-chart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h2>💰 Hacim Bazlı Net Kar Karşılaştırması</h2>
+                <div class="chart-container">
+                    <canvas id="hacim-kar-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sözleşme Detayları -->
+        <div class="detail-section">
+            <div class="detail-card">
+                <h3>📋 Sözleşme Detayları</h3>
+                <div id="sozlesme-detaylari" class="detail-content">
+                    <p>Lütfen bir sözleşme seçiniz...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Karar Özeti -->
+        <div id="karar-ozeti" class="karar-ozeti" style="display: none;">
+            <h3>💡 Karar Özeti</h3>
+            <div id="karar-ozeti-icerik" class="ozet-content">
+                <!-- JS ile doldurulacak -->
+            </div>
+            <p class="karar-uyari">⚠️ Bu bir öneridir. Son karar yöneticiye aittir.</p>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p>Veriler yükleniyor...</p>
+    </div>
+
+    <script src="/js/sozlesme-finansman.js?v=1.1.0"></script>
+</body>
+</html>
+

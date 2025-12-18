@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Depolama ve Piyasaya Sürme | KDS</title>
+    <link rel="stylesheet" href="/css/depolama.css?v=1.0.0">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-brand">🍓 Çilek KDS</a>
+        <div class="nav-links">
+            <a href="/">Ana Sayfa</a>
+            <a href="/kur-riski">Kur Riski</a>
+            <a href="/fiyatlandirma">Fiyatlandırma</a>
+            <a href="/vergi-optimizasyon">Vergi</a>
+            <a href="/pazar-onceliklendirme">Pazar</a>
+            <a href="/sozlesme-finansman">Sözleşme</a>
+            <a href="/uretim-planlama">Üretim</a>
+            <a href="/sertifikasyon">Sertifikasyon</a>
+            <a href="/urun-formu">Ürün Formu</a>
+            <a href="/depolama" class="active">Depolama</a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="page-header">
+            <h1>📦 Depolama ve Piyasaya Sürme Zamanlaması</h1>
+            <p class="subtitle">6-12 aylık optimal depolama süresi ve piyasaya sürme zamanı analizi</p>
+        </header>
+
+        <!-- Giriş Parametreleri -->
+        <section class="input-section">
+            <div class="input-group">
+                <label for="urunTipi">Ürün Tipi</label>
+                <select id="urunTipi">
+                    <option value="DONDURULMUS" selected>Dondurulmuş</option>
+                    <option value="TAZE">Taze</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="miktarTon">Miktar (Ton)</label>
+                <input type="number" id="miktarTon" value="100" min="1" max="10000">
+            </div>
+            <div class="input-group">
+                <label for="baslangicAyi">Başlangıç Ayı</label>
+                <select id="baslangicAyi">
+                    <option value="1">Ocak</option>
+                    <option value="2">Şubat</option>
+                    <option value="3">Mart</option>
+                    <option value="4">Nisan</option>
+                    <option value="5">Mayıs</option>
+                    <option value="6">Haziran</option>
+                    <option value="7">Temmuz</option>
+                    <option value="8">Ağustos</option>
+                    <option value="9">Eylül</option>
+                    <option value="10">Ekim</option>
+                    <option value="11">Kasım</option>
+                    <option value="12">Aralık</option>
+                </select>
+            </div>
+            <button id="hesaplaBtn" class="btn-primary">📊 Simülasyonu Başlat</button>
+        </section>
+
+        <!-- KPI Kartları -->
+        <section class="kpi-section">
+            <div class="kpi-card">
+                <span class="kpi-icon">📅</span>
+                <div class="kpi-content">
+                    <span class="kpi-value" id="optimalSure">-</span>
+                    <span class="kpi-label">Optimal Bekleme Süresi</span>
+                </div>
+            </div>
+            <div class="kpi-card highlight">
+                <span class="kpi-icon">💰</span>
+                <div class="kpi-content">
+                    <span class="kpi-value" id="optimalKar">-</span>
+                    <span class="kpi-label">Optimal Net Kar</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-icon">📈</span>
+                <div class="kpi-content">
+                    <span class="kpi-value" id="kazancYuzdesi">-</span>
+                    <span class="kpi-label">Hemen Satışa Göre Kazanç</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-icon">🗓️</span>
+                <div class="kpi-content">
+                    <span class="kpi-value" id="enIyiAy">-</span>
+                    <span class="kpi-label">En İyi Piyasaya Sürme Ayı</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Grafik Grid -->
+        <section class="charts-section">
+            <div class="chart-row">
+                <!-- Aylık Fiyat Grafiği -->
+                <div class="chart-card">
+                    <h3>📊 Mevsimsel Fiyat Grafiği</h3>
+                    <canvas id="fiyatChart"></canvas>
+                </div>
+                <!-- Net Kar Eğrisi -->
+                <div class="chart-card">
+                    <h3>📈 Bekleme Süresine Göre Net Kar</h3>
+                    <canvas id="karEgrisiChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-row">
+                <!-- Fire ve Maliyet -->
+                <div class="chart-card">
+                    <h3>🔥 Fire ve Depolama Maliyeti</h3>
+                    <canvas id="fireMaliyetChart"></canvas>
+                </div>
+                <!-- Aylık Kar Karşılaştırma -->
+                <div class="chart-card">
+                    <h3>📅 Aylara Göre Net Kar</h3>
+                    <canvas id="aylikKarChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simülasyon Tablosu -->
+        <section class="table-section">
+            <h3>📋 Detaylı Simülasyon Sonuçları</h3>
+            <div class="table-wrapper">
+                <table id="simulasyonTablosu">
+                    <thead>
+                        <tr>
+                            <th>Bekleme (Ay)</th>
+                            <th>Satış Ayı</th>
+                            <th>Fiyat (USD/kg)</th>
+                            <th>Kalan Miktar (Ton)</th>
+                            <th>Fire (%)</th>
+                            <th>Depolama ($)</th>
+                            <th>Net Kar ($)</th>
+                            <th>Kar/Zarar</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Karar Özeti -->
+        <section class="decision-section">
+            <h3>🎯 Karar Özeti</h3>
+            <div class="decision-box" id="kararOzeti">
+                <div class="decision-content">
+                    <p class="decision-loading">Simülasyonu başlatın...</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="/js/depolama.js?v=1.0.0"></script>
+</body>
+</html>
+

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karar Destek Sistemi - Işıklılar Firması</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Karar Destek Sistemi</h1>
+            <p class="subtitle">Işıklılar Firması - İhracat Müdürü Dashboard</p>
+        </header>
+
+        <main>
+            <section class="welcome-section">
+                <h2>Hoş Geldiniz!</h2>
+                <p>Bu sistem, 6-12 aylık taktiksel kararlarınızı desteklemek için tasarlanmıştır.</p>
+                
+                <div class="status-card">
+                    <h3>🔍 Sistem Durumu</h3>
+                    <div id="system-status">
+                        <p>Yükleniyor...</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="modules-section">
+                <h2>📊 Karar Modülleri</h2>
+                <div class="modules-grid">
+                    <!-- Modüller buraya eklenecek -->
+                    <div class="module-card">
+                        <h3>1. Kur Riski Yönetimi</h3>
+                        <p>Dolar kuru değişiminin maliyet-gelir etkisi</p>
+                        <button class="btn-primary" onclick="window.location.href='/kur-riski'">Aç</button>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3>2. Fiyatlandırma Stratejisi</h3>
+                        <p>Bölgesel fiyat optimizasyonu</p>
+                        <button class="btn-primary" onclick="window.location.href='/fiyatlandirma'">Aç</button>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3>3. Vergi Optimizasyonu</h3>
+                        <p>Vergi değişikliklerinin karlılık etkisi</p>
+                        <button class="btn-primary" onclick="window.location.href='/vergi-optimizasyon'">Aç</button>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3>4. Pazar Önceliklendirme</h3>
+                        <p>Mevcut pazarları analiz edin ve önceliklendirin</p>
+                        <button class="btn-primary" onclick="window.location.href='/pazar-onceliklendirme'">Aç</button>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3>5. Erken Sözleşme Finansmanı</h3>
+                        <p>Avans ve fiyat sabitleme kararları için analiz</p>
+                        <button class="btn-primary" onclick="window.location.href='/sozlesme-finansman'">Aç</button>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3>6. Üretim Kapasitesi Planlama</h3>
+                        <p>Geçmiş verileri analiz ederek gelecek üretim planlaması</p>
+                        <button class="btn-primary" onclick="window.location.href='/uretim-kapasite'">Aç</button>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3>7. Sertifikasyon ve Kalite Yatırımı</h3>
+                        <p>Sertifika ROI analizi ve kalite yatırım kararları</p>
+                        <button class="btn-primary" onclick="window.location.href='/sertifikasyon'">Aç</button>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3>8. Ürün Formu Seçimi</h3>
+                        <p>Taze vs Dondurulmuş çilek kârlılık analizi</p>
+                        <button class="btn-primary" onclick="window.location.href='/urun-formu'">Aç</button>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3>9. Depolama ve Piyasaya Sürme</h3>
+                        <p>Optimal depolama süresi ve en karlı satış zamanı</p>
+                        <button class="btn-primary" onclick="window.location.href='/depolama'">Aç</button>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3>📊 Tüm Modüller Dashboard</h3>
+                        <p>Tüm karar modüllerini tek sayfada görüntüleyin</p>
+                        <button class="btn-primary" onclick="window.location.href='/dashboard'">Aç</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 Karar Destek Sistemi - Okul Projesi</p>
+        </footer>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
+

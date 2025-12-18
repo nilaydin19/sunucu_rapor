@@ -1,0 +1,413 @@
+/* Ürün Formu Seçimi Dashboard - Power BI Style */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg-primary: #1a1d23;
+    --bg-secondary: #252830;
+    --bg-card: #2d3139;
+    --text-primary: #ffffff;
+    --text-secondary: #a0aec0;
+    --text-muted: #718096;
+    --taze-color: #48bb78;
+    --taze-bg: rgba(72, 187, 120, 0.15);
+    --dondurulmus-color: #4299e1;
+    --dondurulmus-bg: rgba(66, 153, 225, 0.15);
+    --accent-gold: #f6ad55;
+    --border-color: #3d4450;
+    --success: #38a169;
+    --danger: #e53e3e;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.dashboard {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border-color);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.back-btn {
+    color: var(--dondurulmus-color);
+    text-decoration: none;
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: rgba(66, 153, 225, 0.1);
+    transition: all 0.2s;
+}
+
+.back-btn:hover {
+    background: rgba(66, 153, 225, 0.2);
+}
+
+.header h1 {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.update-time {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+/* Giriş Panel */
+.giris-panel {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border-color);
+}
+
+.giris-panel h2 {
+    font-size: 16px;
+    margin-bottom: 16px;
+}
+
+.giris-form {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.form-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+}
+
+.form-group label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.form-group input[type="range"] {
+    flex: 1;
+    min-width: 200px;
+    height: 8px;
+    -webkit-appearance: none;
+    background: var(--bg-card);
+    border-radius: 4px;
+    outline: none;
+}
+
+.form-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--accent-gold);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.form-group input[type="number"] {
+    width: 120px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.btn-primary {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, var(--accent-gold), #ed8936);
+    color: #1a1d23;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+}
+
+/* KPI Section */
+.kpi-section {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.kpi-card {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid var(--border-color);
+    transition: transform 0.2s;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+}
+
+.kpi-card.taze {
+    background: var(--taze-bg);
+    border-color: var(--taze-color);
+}
+
+.kpi-card.dondurulmus {
+    background: var(--dondurulmus-bg);
+    border-color: var(--dondurulmus-color);
+}
+
+.kpi-card.fark {
+    background: rgba(246, 173, 85, 0.1);
+    border-color: var(--accent-gold);
+}
+
+.kpi-card.oneri {
+    background: linear-gradient(135deg, rgba(72, 187, 120, 0.15), rgba(66, 153, 225, 0.15));
+    border-color: var(--success);
+}
+
+.kpi-icon {
+    font-size: 32px;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card);
+    border-radius: 12px;
+}
+
+.kpi-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.kpi-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.kpi-value {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.kpi-card.taze .kpi-value { color: var(--taze-color); }
+.kpi-card.dondurulmus .kpi-value { color: var(--dondurulmus-color); }
+.kpi-card.fark .kpi-value { color: var(--accent-gold); }
+.kpi-card.oneri .kpi-value { color: var(--success); }
+
+/* Main Content */
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+/* Karşılaştırma Section */
+.karsilastirma-section {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid var(--border-color);
+}
+
+.karsilastirma-section h2 {
+    font-size: 16px;
+    margin-bottom: 16px;
+}
+
+.karsilastirma-tablo {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.karsilastirma-tablo th {
+    background: var(--bg-card);
+    padding: 12px;
+    text-align: center;
+    font-weight: 600;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.karsilastirma-tablo th:first-child {
+    text-align: left;
+}
+
+.karsilastirma-tablo th.taze-col {
+    color: var(--taze-color);
+}
+
+.karsilastirma-tablo th.dondurulmus-col {
+    color: var(--dondurulmus-color);
+}
+
+.karsilastirma-tablo td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.karsilastirma-tablo td:first-child {
+    text-align: left;
+    font-weight: 500;
+}
+
+.karsilastirma-tablo .loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+}
+
+.taze-val { color: var(--taze-color); font-weight: 600; }
+.dondurulmus-val { color: var(--dondurulmus-color); font-weight: 600; }
+.pozitif { color: var(--success); font-weight: 600; }
+.negatif { color: var(--danger); font-weight: 600; }
+
+/* Grafik Section */
+.grafik-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.grafik-card {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--border-color);
+    flex: 1;
+}
+
+.grafik-card h3 {
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.grafik-card canvas {
+    max-height: 180px;
+}
+
+/* Eğri Section */
+.egri-section {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border-color);
+}
+
+.egri-section h2 {
+    font-size: 16px;
+    margin-bottom: 16px;
+}
+
+.egri-container canvas {
+    max-height: 300px;
+}
+
+/* Karar Özeti */
+.karar-ozeti {
+    background: linear-gradient(135deg, var(--bg-secondary), rgba(246, 173, 85, 0.1));
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid var(--accent-gold);
+}
+
+.karar-ozeti h2 {
+    font-size: 18px;
+    margin-bottom: 16px;
+}
+
+.ozet-icerik {
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.ozet-icerik ul {
+    margin: 12px 0 12px 24px;
+}
+
+.ozet-icerik li {
+    margin-bottom: 8px;
+}
+
+.highlight-text { color: var(--accent-gold); font-weight: 600; }
+.taze-text { color: var(--taze-color); font-weight: 600; }
+.dondurulmus-text { color: var(--dondurulmus-color); font-weight: 600; }
+.success-text { color: var(--success); font-weight: 600; }
+.danger-text { color: var(--danger); font-weight: 600; }
+
+.oneri-kutusu {
+    background: var(--bg-card);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 16px;
+    border-left: 4px solid var(--accent-gold);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+    .kpi-section {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .kpi-section {
+        grid-template-columns: 1fr;
+    }
+    .giris-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .form-group {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+

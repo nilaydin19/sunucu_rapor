@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İhracat Vergi Analizi - Mısır → Türkiye | Karar Destek Sistemi</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/vergi-optimizasyon.css?v=3.0.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <div class="header-content">
+                <div class="header-top">
+                    <div>
+                        <h1>🌍 Mısır → Türkiye İhracat Vergi Analizi</h1>
+                        <p class="subtitle">İhracat vergi değişikliklerinin karlılık etkisini analiz edin</p>
+                    </div>
+                    <a href="/" class="btn-back">← Ana Sayfa</a>
+                </div>
+                <div class="ihracat-badge">
+                    <span class="badge-item">📍 Menşe: Mısır</span>
+                    <span class="badge-item">📍 Varış: Türkiye</span>
+                    <span class="badge-item">📦 Ürün: Çilek</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="vergi-main">
+            <!-- Güncel Vergi Oranları Kartları (Power BI Tarzı) -->
+            <div class="mevcut-vergi-kartlari-container">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">📊 Mısır-Türkiye İhracat Vergi Oranları (2025)</h2>
+                        <p class="section-description">İhracat vergi tipine tıklayarak simülasyon yapabilirsiniz</p>
+                    </div>
+                </div>
+                <div id="mevcut-vergi-kartlari" class="mevcut-vergi-kartlari">
+                    <div class="loading-kart">Yükleniyor...</div>
+                </div>
+            </div>
+
+            <!-- Power BI Tarzı Tab Geçişi -->
+            <div class="tab-container">
+                <div class="tab-header">
+                    <button class="tab-btn active" data-tab="simulasyon" onclick="tabDegistir('simulasyon')">
+                        <span>📈 Simülasyon</span>
+                    </button>
+                    <button class="tab-btn" data-tab="karsilastirma" onclick="tabDegistir('karsilastirma')">
+                        <span>⚖️ Karşılaştırma</span>
+                    </button>
+                </div>
+                
+                <!-- Simülasyon Tab -->
+                <div id="tab-simulasyon" class="tab-content active">
+                    <!-- Filtre Paneli -->
+                    <div class="filtre-paneli">
+                <div class="filtre-grup">
+                    <label for="vergi-tipi-select">Vergi Tipi:</label>
+                    <select id="vergi-tipi-select" class="form-input">
+                        <option value="">Yükleniyor...</option>
+                    </select>
+                </div>
+                
+                <div class="filtre-grup">
+                    <label for="yeni-oran-input">Yeni Oran (%):</label>
+                    <input type="number" id="yeni-oran-input" class="form-input" 
+                           min="0" max="100" step="0.1" placeholder="Örn: 25.5">
+                </div>
+                
+                <div class="filtre-grup">
+                    <button id="simulasyon-btn" class="btn-primary" onclick="simulasyonCalistir()">
+                        Simülasyon Çalıştır
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mevcut Vergi Bilgisi -->
+            <div id="mevcut-vergi-bilgi" class="info-card" style="display: none;">
+                <h3>📊 Mevcut Vergi Bilgisi</h3>
+                <div id="mevcut-vergi-icerik"></div>
+            </div>
+
+            <!-- KPI Kartları (Power BI Tarzı) -->
+            <div id="kpi-kartlari" class="kpi-kartlari" style="display: none;">
+                <div class="kpi-kart">
+                    <div class="kpi-header">
+                        <span class="kpi-icon">📊</span>
+                        <span class="kpi-label">Mevcut Toplam Maliyet</span>
+                    </div>
+                    <div class="kpi-deger" id="eski-maliyet">-</div>
+                    <div class="kpi-meta">USD</div>
+                    <div class="kpi-trend" id="maliyet-trend"></div>
+                </div>
+                
+                <div class="kpi-kart">
+                    <div class="kpi-header">
+                        <span class="kpi-icon">📈</span>
+                        <span class="kpi-label">Yeni Toplam Maliyet</span>
+                    </div>
+                    <div class="kpi-deger" id="yeni-maliyet">-</div>
+                    <div class="kpi-meta">USD</div>
+                    <div class="kpi-trend" id="yeni-maliyet-trend"></div>
+                </div>
+                
+                <div class="kpi-kart success">
+                    <div class="kpi-header">
+                        <span class="kpi-icon">💰</span>
+                        <span class="kpi-label">Mevcut Net Kâr</span>
+                    </div>
+                    <div class="kpi-deger" id="eski-kar">-</div>
+                    <div class="kpi-meta">USD</div>
+                </div>
+                
+                <div class="kpi-kart" id="yeni-kar-kart">
+                    <div class="kpi-header">
+                        <span class="kpi-icon">💵</span>
+                        <span class="kpi-label">Yeni Net Kâr</span>
+                    </div>
+                    <div class="kpi-deger" id="yeni-kar">-</div>
+                    <div class="kpi-meta">USD</div>
+                    <div class="kpi-trend" id="kar-trend"></div>
+                </div>
+                
+                <div class="kpi-kart highlight">
+                    <div class="kpi-header">
+                        <span class="kpi-icon">📉</span>
+                        <span class="kpi-label">Kâr Marjı Değişimi</span>
+                    </div>
+                    <div class="kpi-deger" id="kar-marji-degisim">-</div>
+                    <div class="kpi-meta">%</div>
+                    <div class="kpi-trend" id="marj-trend"></div>
+                </div>
+            </div>
+
+            <!-- Profesyonel Grafikler (Power BI Tarzı) -->
+            <div id="grafik-container" class="grafik-container" style="display: none;">
+                <div class="grafik-kart full-width">
+                    <div class="grafik-header">
+                        <h3>📊 İhracat Maliyet ve Kâr Analizi</h3>
+                        <p class="grafik-subtitle">Mısır → Türkiye ihracat vergi etkisi</p>
+                    </div>
+                    <canvas id="combo-grafik"></canvas>
+                </div>
+                
+                <div class="grafik-kart">
+                    <div class="grafik-header">
+                        <h3>💧 Waterfall Analizi</h3>
+                        <p class="grafik-subtitle">Vergi değişiminin kademeli etkisi</p>
+                    </div>
+                    <canvas id="waterfall-grafik"></canvas>
+                </div>
+                
+                <div class="grafik-kart">
+                    <div class="grafik-header">
+                        <h3>📈 Kâr Trend Analizi</h3>
+                        <p class="grafik-subtitle">Mevcut vs Yeni durum karşılaştırması</p>
+                    </div>
+                    <canvas id="kar-grafik"></canvas>
+                </div>
+            </div>
+
+                    <!-- Karar Özeti -->
+                    <div id="karar-ozeti" class="karar-ozeti" style="display: none;">
+                        <h3>💡 Karar Özeti</h3>
+                        <div id="karar-ozeti-icerik" class="ozet-content">
+                            <!-- JS ile doldurulacak -->
+                        </div>
+                        <p class="karar-uyari">⚠️ Bu bir öneridir. Son karar yöneticiye aittir.</p>
+                    </div>
+
+                    <!-- Loading -->
+                    <div id="loading" class="loading" style="display: none;">
+                        <div class="loading-spinner"></div>
+                        <p>Simülasyon çalıştırılıyor...</p>
+                    </div>
+                </div>
+                
+                <!-- Karşılaştırma Tab -->
+                <div id="tab-karsilastirma" class="tab-content">
+                    <div class="karsilastirma-container">
+                        <h3>İki Farklı Vergi Senaryosunu Karşılaştırın</h3>
+                        <div class="karsilastirma-form">
+                            <div class="karsilastirma-senaryo">
+                                <h4>Senaryo 1</h4>
+                                <select id="senaryo1-vergi" class="form-input">
+                                    <option value="">Vergi Tipi Seçiniz</option>
+                                </select>
+                                <input type="number" id="senaryo1-oran" class="form-input" 
+                                       min="0" max="100" step="0.1" placeholder="Oran (%)">
+                            </div>
+                            <div class="karsilastirma-senaryo">
+                                <h4>Senaryo 2</h4>
+                                <select id="senaryo2-vergi" class="form-input">
+                                    <option value="">Vergi Tipi Seçiniz</option>
+                                </select>
+                                <input type="number" id="senaryo2-oran" class="form-input" 
+                                       min="0" max="100" step="0.1" placeholder="Oran (%)">
+                            </div>
+                            <button class="btn-primary" onclick="karsilastirmaCalistir()">
+                                Karşılaştırmayı Çalıştır
+                            </button>
+                        </div>
+                        <div id="karsilastirma-sonuclari" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/vergi-optimizasyon.js?v=4.2.1"></script>
+</body>
+</html>
+

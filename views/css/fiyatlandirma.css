@@ -1,0 +1,441 @@
+/* ============================================
+   Fiyatlandırma Stratejisi - Zarif Tasarım
+   Modern, Profesyonel ve Estetik
+   ============================================ */
+
+.fiyat-wrapper {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding-bottom: 60px;
+}
+
+/* ============================================
+   Navigation
+   ============================================ */
+
+.fiyat-nav {
+    padding: 24px 40px;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* ============================================
+   Container
+   ============================================ */
+
+.fiyat-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+
+/* ============================================
+   Page Header
+   ============================================ */
+
+.fiyat-page-header {
+    text-align: center;
+    margin-bottom: 48px;
+    padding: 0;
+}
+
+/* ============================================
+   Section Styles
+   ============================================ */
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: #1a202c;
+    margin: 0;
+}
+
+.section-description {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 16px;
+    color: #718096;
+    margin: 8px 0 0 0;
+    line-height: 1.6;
+}
+
+/* ============================================
+   Harita Section
+   ============================================ */
+
+.harita-section {
+    margin-bottom: 40px;
+}
+
+.harita-container {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.harita-wrapper {
+    position: relative;
+    min-height: 600px;
+    background: #f7fafc;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 24px;
+}
+
+#turkiye-haritasi {
+    z-index: 1;
+}
+
+.custom-marker {
+    background: transparent !important;
+    border: none !important;
+}
+
+.harita-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: #718096;
+}
+
+.harita-loading .loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #e2e8f0;
+    border-top-color: #667eea;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* İl Listesi (Harita yerine geçici olarak) */
+.il-liste-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    padding: 20px;
+}
+
+.il-item {
+    background: white;
+    padding: 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    text-align: center;
+}
+
+.il-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    border-color: #667eea;
+}
+
+.il-item.yuksek {
+    border-left: 4px solid #e53e3e;
+}
+
+.il-item.orta {
+    border-left: 4px solid #f6ad55;
+}
+
+.il-item.dusuk {
+    border-left: 4px solid #68d391;
+}
+
+.il-item-adi {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: #1a202c;
+    margin-bottom: 8px;
+}
+
+.il-item-talep {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 12px;
+    color: #718096;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.il-item-skor {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #667eea;
+    margin-top: 8px;
+}
+
+/* ============================================
+   Harita Legend
+   ============================================ */
+
+.harita-legend {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    padding: 20px;
+    background: #f7fafc;
+    border-radius: 12px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.legend-color {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.legend-item span {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #4a5568;
+}
+
+/* ============================================
+   İl Detay Section
+   ============================================ */
+
+.il-detay-section {
+    margin-top: 40px;
+    animation: slideIn 0.5s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.btn-close {
+    background: #f7fafc;
+    border: 1px solid #e2e8f0;
+    color: #4a5568;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-close:hover {
+    background: #e53e3e;
+    color: white;
+    border-color: #e53e3e;
+    transform: rotate(90deg);
+}
+
+.il-detay-kartlari {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.il-detay-kart {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.il-detay-kart::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #667eea;
+    transition: width 0.3s ease;
+}
+
+.il-detay-kart:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.il-detay-kart:hover::before {
+    width: 100%;
+    opacity: 0.05;
+}
+
+.kart-label {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #718096;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+.kart-deger {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: #1a202c;
+    margin: 8px 0;
+    line-height: 1.2;
+}
+
+.kart-meta {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 13px;
+    color: #a0aec0;
+    margin-top: 8px;
+}
+
+/* ============================================
+   Fiyat Grafik
+   ============================================ */
+
+.fiyat-grafik-container {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.grafik-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: #1a202c;
+    margin: 0 0 32px 0;
+}
+
+#fiyat-grafik {
+    max-height: 400px;
+}
+
+/* ============================================
+   Responsive Design
+   ============================================ */
+
+@media (max-width: 768px) {
+    .fiyat-nav {
+        padding: 16px 20px;
+    }
+
+    .fiyat-container {
+        padding: 24px 16px;
+    }
+
+    .page-title {
+        font-size: 36px;
+    }
+
+    .harita-container {
+        padding: 24px;
+    }
+
+    .harita-wrapper {
+        min-height: 400px;
+    }
+
+    .il-liste-container {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 12px;
+    }
+
+    .il-detay-kartlari {
+        grid-template-columns: 1fr;
+    }
+
+    .harita-legend {
+        flex-direction: column;
+        gap: 16px;
+    }
+}
+
+/* Karar Özeti Bölümü */
+.karar-ozeti {
+    background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+    border: 2px solid #667eea40;
+    border-radius: 16px;
+    padding: 24px;
+}
+
+.karar-ozeti h3 {
+    font-size: 1.3rem;
+    color: #667eea;
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+
+.karar-ozeti .ozet-content {
+    color: #2d3748;
+    line-height: 1.8;
+    font-size: 1rem;
+}
+
+.karar-ozeti .highlight-text {
+    color: #667eea;
+    font-weight: 600;
+}
+
+.karar-ozeti .success-text {
+    color: #38a169;
+    font-weight: 600;
+}
+
+.karar-ozeti .warning-text {
+    color: #dd6b20;
+    font-weight: 600;
+}
+
+.karar-ozeti .danger-text {
+    color: #e53e3e;
+    font-weight: 600;
+}
+
+.karar-ozeti .karar-uyari {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #667eea30;
+    color: #718096;
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
