@@ -3083,6 +3083,829 @@ async function piyasayaSurmeZamaniController(req, res) {
   }
 }
 
+/**
+ * ==========================================
+ * 10. LOJİSTİK YÖNTEM SEÇİMİ CONTROLLER'LARI
+ * ==========================================
+ */
+
+/**
+ * Lojistik Ülke Listesi Controller
+ * Lojistik verisi olan ülkeleri getirir
+ */
+async function lojistikUlkeListesiController(req, res) {
+  try {
+    // Türkiye dahil tüm lojistik verisi olan ülkeler
+    // Türkiye = Aktif Pazar, Diğerleri = Potansiyel Pazarlar
+    const [ulkeler] = await pool.execute(`
+      SELECT DISTINCT u.UlkeID, u.UlkeAdi
+      FROM ulkeler u
+      INNER JOIN lojistik_maliyetleri lm ON u.UlkeID = lm.UlkeID
+      ORDER BY 
+        CASE WHEN u.UlkeAdi = 'Türkiye' THEN 0 ELSE 1 END,
+        u.UlkeAdi
+    `);
+    
+    res.json({
+      success: true,
+      data: ulkeler
+    });
+  } catch (error) {
+    console.error('Lojistik ülke listesi hatası:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Ülke listesi alınamadı',
+      error: error.message
+    });
+  }
+}
+
+/**
+ * Lojistik Şirket Listesi Controller
+ */
+async function lojistikSirketListesiController(req, res) {
+  try {
+    const [sirketler] = await pool.execute(`
+      SELECT SirketID, SirketAdi
+      FROM lojistik_sirketleri
+      ORDER BY SirketAdi
+    `);
+    
+    res.json({
+      success: true,
+      data: sirketler
+    });
+  } catch (error) {
+    console.error('Lojistik şirket listesi hatası:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Şirket listesi alınamadı',
+      error: error.message
+    });
+  }
+}
+
+/**
+ * Lojistik Analiz Controller
+ * Seçilen ülke için tüm lojistik seçeneklerini karşılaştırır
+ */
+async function lojistikAnalizController(req, res) {
+  try {
+    const { ulkeId, miktar } = req.query;
+    
+    if (!ulkeId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Ülke ID gerekli'
+      });
+    }
+    
+    const miktarKg = (parseFloat(miktar) || 10) * 1000; // Ton -> KG
+    
+    // Ülke bilgisi
+    const [ulkeBilgisi] = await pool.execute(
+      'SELECT UlkeAdi FROM ulkeler WHERE UlkeID = ?',
+      [ulkeId]
+    );
+    
+    if (ulkeBilgisi.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Ülke bulunamadı'
+      });
+    }
+    
+    // Sabit maliyetler ve fire oranları
+    const sabitMaliyetler = {
+      'DENIZ': 1800,
+      'HAVA': 400,
+      'KARA': 900
+    };
+    
+    const fireOranlari = {
+      'DENIZ': 0.035,
+      'HAVA': 0.005,
+      'KARA': 0.015
+    };
+    
+    // Lojistik seçeneklerini getir
+    const [lojistikVerileri] = await pool.execute(`
+      SELECT 
+        lm.LojistikID,
+        lm.TasimaTuru,
+        lm.BirimMaliyet_USD,
+        lm.Sure_Gun,
+        ls.SirketID,
+        ls.SirketAdi
+      FROM lojistik_maliyetleri lm
+      JOIN lojistik_sirketleri ls ON lm.SirketID = ls.SirketID
+      WHERE lm.UlkeID = ?
+      ORDER BY lm.TasimaTuru, lm.BirimMaliyet_USD
+    `, [ulkeId]);
+    
+    if (lojistikVerileri.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Bu ülke için lojistik verisi bulunamadı'
+      });
+    }
+    
+    // Her seçenek için maliyet hesapla
+    const secenekler = lojistikVerileri.map(item => {
+      const tasimaTuru = item.TasimaTuru || 'DENIZ';
+      const sabitMaliyet = sabitMaliyetler[tasimaTuru] || 1800;
+      const fireOrani = fireOranlari[tasimaTuru] || 0.035;
+      
+      const birimMaliyet = parseFloat(item.BirimMaliyet_USD) || 0;
+      const degiskenMaliyet = birimMaliyet * miktarKg;
+      const toplamMaliyet = sabitMaliyet + degiskenMaliyet;
+      
+      // Net miktar (fire sonrası)
+      const netMiktarKg = miktarKg * (1 - fireOrani);
+      const birimNetMaliyet = toplamMaliyet / netMiktarKg;
+      
+      // Verimlilik skoru (düşük maliyet + kısa süre = yüksek skor)
+      const verimlilikSkoru = 100 / ((birimNetMaliyet * 10) + (item.Sure_Gun || 1));
+      
+      return {
+        lojistikId: item.LojistikID,
+        sirketId: item.SirketID,
+        sirketAdi: item.SirketAdi,
+        tasimaTuru: tasimaTuru,
+        sureGun: item.Sure_Gun || 0,
+        birimMaliyetUSD: birimMaliyet,
+        sabitMaliyetUSD: sabitMaliyet,
+        fireOrani: fireOrani * 100,
+        toplamMaliyetUSD: parseFloat(toplamMaliyet.toFixed(2)),
+        netMiktarKg: parseFloat(netMiktarKg.toFixed(2)),
+        birimNetMaliyetUSD: parseFloat(birimNetMaliyet.toFixed(4)),
+        verimlilikSkoru: parseFloat(verimlilikSkoru.toFixed(2))
+      };
+    });
+    
+    // En iyi seçeneği bul (en düşük birim net maliyet)
+    const enIyiSecenek = secenekler.reduce((prev, curr) => 
+      prev.birimNetMaliyetUSD < curr.birimNetMaliyetUSD ? prev : curr
+    );
+    
+    // En hızlı seçeneği bul
+    const enHizliSecenek = secenekler.reduce((prev, curr) => 
+      prev.sureGun < curr.sureGun ? prev : curr
+    );
+    
+    // Taşıma türüne göre grupla
+    const tasimaGruplari = {};
+    secenekler.forEach(s => {
+      if (!tasimaGruplari[s.tasimaTuru]) {
+        tasimaGruplari[s.tasimaTuru] = [];
+      }
+      tasimaGruplari[s.tasimaTuru].push(s);
+    });
+    
+    // Her grup için en iyi şirketi bul
+    const enIyiSirketler = {};
+    Object.keys(tasimaGruplari).forEach(tur => {
+      enIyiSirketler[tur] = tasimaGruplari[tur].reduce((prev, curr) => 
+        prev.birimNetMaliyetUSD < curr.birimNetMaliyetUSD ? prev : curr
+      );
+    });
+    
+    res.json({
+      success: true,
+      data: {
+        ulke: {
+          id: parseInt(ulkeId),
+          adi: ulkeBilgisi[0].UlkeAdi
+        },
+        sevkiyatMiktariTon: parseFloat(miktar) || 10,
+        sevkiyatMiktariKg: miktarKg,
+        tumSecenekler: secenekler,
+        enIyiSecenek: enIyiSecenek,
+        enHizliSecenek: enHizliSecenek,
+        tasimaGruplari: tasimaGruplari,
+        enIyiSirketler: enIyiSirketler
+      }
+    });
+  } catch (error) {
+    console.error('Lojistik analiz hatası:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Lojistik analizi yapılamadı',
+      error: error.message
+    });
+  }
+}
+
+/**
+ * Lojistik Karşılaştırma Controller
+ * Tüm ülkeler için özet karşılaştırma
+ */
+async function lojistikKarsilastirmaController(req, res) {
+  try {
+    const { miktar } = req.query;
+    const miktarKg = (parseFloat(miktar) || 10) * 1000;
+    
+    const sabitMaliyetler = { 'DENIZ': 1800, 'HAVA': 400, 'KARA': 900 };
+    const fireOranlari = { 'DENIZ': 0.035, 'HAVA': 0.005, 'KARA': 0.015 };
+    
+    // Her ülke için en iyi seçeneği bul (Türkiye dahil)
+    // Türkiye = Aktif Pazar, Diğerleri = Potansiyel
+    const [veriler] = await pool.execute(`
+      SELECT 
+        u.UlkeID,
+        u.UlkeAdi,
+        lm.TasimaTuru,
+        lm.BirimMaliyet_USD,
+        lm.Sure_Gun,
+        ls.SirketAdi,
+        uet.RiskSkoru
+      FROM ulkeler u
+      INNER JOIN lojistik_maliyetleri lm ON u.UlkeID = lm.UlkeID
+      INNER JOIN lojistik_sirketleri ls ON lm.SirketID = ls.SirketID
+      LEFT JOIN ulke_ekonomi_tarihsel uet ON u.UlkeID = uet.UlkeID AND uet.Yil = 2025
+      ORDER BY 
+        CASE WHEN u.UlkeAdi = 'Türkiye' THEN 0 ELSE 1 END,
+        u.UlkeAdi, 
+        lm.BirimMaliyet_USD
+    `);
+    
+    // Ülke bazında grupla ve en iyi seçeneği bul
+    const ulkeGruplari = {};
+    veriler.forEach(item => {
+      const ulkeId = item.UlkeID;
+      const tasimaTuru = item.TasimaTuru || 'DENIZ';
+      const sabitMaliyet = sabitMaliyetler[tasimaTuru] || 1800;
+      const fireOrani = fireOranlari[tasimaTuru] || 0.035;
+      
+      const birimMaliyet = parseFloat(item.BirimMaliyet_USD) || 0;
+      const toplamMaliyet = sabitMaliyet + (birimMaliyet * miktarKg);
+      const netMiktarKg = miktarKg * (1 - fireOrani);
+      const birimNetMaliyet = toplamMaliyet / netMiktarKg;
+      
+      const secenek = {
+        ulkeId: ulkeId,
+        ulkeAdi: item.UlkeAdi,
+        tasimaTuru: tasimaTuru,
+        sirketAdi: item.SirketAdi,
+        sureGun: item.Sure_Gun || 0,
+        toplamMaliyetUSD: parseFloat(toplamMaliyet.toFixed(2)),
+        birimNetMaliyetUSD: parseFloat(birimNetMaliyet.toFixed(4)),
+        riskSkoru: parseFloat(item.RiskSkoru) || 3.0
+      };
+      
+      if (!ulkeGruplari[ulkeId] || ulkeGruplari[ulkeId].birimNetMaliyetUSD > secenek.birimNetMaliyetUSD) {
+        ulkeGruplari[ulkeId] = secenek;
+      }
+    });
+    
+    const ozet = Object.values(ulkeGruplari).sort((a, b) => a.birimNetMaliyetUSD - b.birimNetMaliyetUSD);
+    
+    res.json({
+      success: true,
+      data: {
+        sevkiyatMiktariTon: parseFloat(miktar) || 10,
+        ulkeOzeti: ozet
+      }
+    });
+  } catch (error) {
+    console.error('Lojistik karşılaştırma hatası:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Karşılaştırma yapılamadı',
+      error: error.message
+    });
+  }
+}
+
+/**
+ * Lojistik KPI Controller
+ * Genel lojistik istatistikleri
+ */
+async function lojistikKPIController(req, res) {
+  try {
+    // 1. Türkiye (Aktif Pazar) Min. Maliyet
+    const [turkiyeMin] = await pool.execute(`
+      SELECT MIN(lm.BirimMaliyet_USD) as minMaliyet, ls.SirketAdi, lm.TasimaTuru
+      FROM lojistik_maliyetleri lm
+      JOIN ulkeler u ON lm.UlkeID = u.UlkeID
+      JOIN lojistik_sirketleri ls ON lm.SirketID = ls.SirketID
+      WHERE u.UlkeAdi = 'Türkiye'
+      GROUP BY lm.LojistikID
+      ORDER BY lm.BirimMaliyet_USD ASC
+      LIMIT 1
+    `);
+    
+    // 2. Potansiyel Pazar Sayısı (Türkiye hariç)
+    const [potansiyelSayisi] = await pool.execute(`
+      SELECT COUNT(DISTINCT u.UlkeID) as potansiyelPazar
+      FROM lojistik_maliyetleri lm
+      JOIN ulkeler u ON lm.UlkeID = u.UlkeID
+      WHERE u.UlkeAdi != 'Türkiye'
+    `);
+    
+    // 3. En Ucuz Potansiyel Pazar
+    const [enUcuzPotansiyel] = await pool.execute(`
+      SELECT u.UlkeAdi, MIN(lm.BirimMaliyet_USD) as minMaliyet, ls.SirketAdi, lm.TasimaTuru
+      FROM lojistik_maliyetleri lm
+      JOIN ulkeler u ON lm.UlkeID = u.UlkeID
+      JOIN lojistik_sirketleri ls ON lm.SirketID = ls.SirketID
+      WHERE u.UlkeAdi != 'Türkiye'
+      GROUP BY u.UlkeID
+      ORDER BY minMaliyet ASC
+      LIMIT 1
+    `);
+    
+    // 4. Potansiyel Pazarların Ortalama Min. Maliyeti (TR Avantajı hesabı için)
+    const [potansiyelOrtalama] = await pool.execute(`
+      SELECT AVG(minMaliyet) as ortMaliyet FROM (
+        SELECT MIN(lm.BirimMaliyet_USD) as minMaliyet
+        FROM lojistik_maliyetleri lm
+        JOIN ulkeler u ON lm.UlkeID = u.UlkeID
+        WHERE u.UlkeAdi != 'Türkiye'
+        GROUP BY u.UlkeID
+      ) as ulkeMinler
+    `);
+    
+    // Toplam şirket sayısı
+    const [sirketSayisi] = await pool.execute(`
+      SELECT COUNT(*) as toplamSirket FROM lojistik_sirketleri
+    `);
+    
+    // TR Avantajı hesapla
+    const trMin = turkiyeMin[0]?.minMaliyet || 0;
+    const potansiyelOrt = potansiyelOrtalama[0]?.ortMaliyet || 0;
+    const trAvantaji = potansiyelOrt > 0 ? Math.round(((potansiyelOrt - trMin) / potansiyelOrt) * 100) : 0;
+    
+    // Karar önerisi
+    let kararOnerisi = '';
+    if (trAvantaji > 50) {
+      kararOnerisi = 'Türkiye\'ye odaklanın';
+    } else if (trAvantaji >= 20) {
+      kararOnerisi = 'Seçici genişleme';
+    } else {
+      kararOnerisi = 'Yeni pazarları değerlendirin';
+    }
+    
+    res.json({
+      success: true,
+      data: {
+        // Türkiye (Aktif Pazar)
+        turkiyeMinMaliyet: trMin,
+        turkiyeSirket: turkiyeMin[0]?.SirketAdi || '-',
+        turkiyeTasima: turkiyeMin[0]?.TasimaTuru || '-',
+        
+        // Potansiyel Pazarlar
+        potansiyelPazarSayisi: potansiyelSayisi[0]?.potansiyelPazar || 0,
+        
+        // En Ucuz Potansiyel
+        enUcuzPotansiyel: enUcuzPotansiyel[0] ? {
+          ulke: enUcuzPotansiyel[0].UlkeAdi,
+          maliyet: enUcuzPotansiyel[0].minMaliyet,
+          sirket: enUcuzPotansiyel[0].SirketAdi,
+          tasima: enUcuzPotansiyel[0].TasimaTuru
+        } : null,
+        
+        // TR Avantajı
+        trAvantajiYuzde: trAvantaji,
+        potansiyelOrtalama: parseFloat(potansiyelOrt).toFixed(2),
+        kararOnerisi: kararOnerisi,
+        
+        // Ek bilgiler
+        toplamSirket: sirketSayisi[0]?.toplamSirket || 0
+      }
+    });
+  } catch (error) {
+    console.error('Lojistik KPI hatası:', error);
+    res.status(500).json({
+      success: false,
+      message: 'KPI verileri alınamadı',
+      error: error.message
+    });
+  }
+}
+
+/**
+ * ==========================================
+ * 11. İHRACAT SEZON TAKVİMİ CONTROLLER'LARI
+ * ==========================================
+ */
+
+/**
+ * Sezon Takvimi KPI Controller
+ * Genel özet bilgiler
+ */
+async function sezonTakvimiKPIController(req, res) {
+  try {
+    // Toplam kapasite
+    const [kapasite] = await pool.execute(`
+      SELECT SUM(MevcutKapasite_Ton) as toplamKapasite
+      FROM uretim_alanlari
+    `);
+    
+    // Türkiye yıllık talebi
+    const [turkiyeTalep] = await pool.execute(`
+      SELECT Talep_Ton as turkiyeTalep
+      FROM pazar_talep_verileri
+      WHERE UlkeAdi = 'Türkiye' AND Yil = 2025
+    `);
+    
+    // Türkiye lojistik maliyeti
+    const [turkiyeLojistik] = await pool.execute(`
+      SELECT MIN(BirimMaliyet_USD) as minMaliyet
+      FROM lojistik_maliyetleri lm
+      JOIN ulkeler u ON lm.UlkeID = u.UlkeID
+      WHERE u.UlkeAdi = 'Türkiye'
+    `);
+    
+    // Şu anki ay ve sezon
+    const simdikiAy = new Date().getMonth() + 1;
+    let sezon = '';
+    if (simdikiAy >= 3 && simdikiAy <= 5) sezon = 'İlkbahar';
+    else if (simdikiAy >= 6 && simdikiAy <= 8) sezon = 'Yaz (Pik)';
+    else if (simdikiAy >= 9 && simdikiAy <= 11) sezon = 'Sonbahar';
+    else sezon = 'Kış';
+    
+    res.json({
+      success: true,
+      data: {
+        toplamKapasite: parseFloat(kapasite[0]?.toplamKapasite) || 2200,
+        turkiyeTalep: parseFloat(turkiyeTalep[0]?.turkiyeTalep) || 240,
+        turkiyeLojistik: parseFloat(turkiyeLojistik[0]?.minMaliyet) || 45,
+        simdikiSezon: sezon
+      }
+    });
+  } catch (error) {
+    console.error('Sezon takvimi KPI hatası:', error);
+    res.status(500).json({
+      success: false,
+      message: 'KPI verileri alınamadı',
+      error: error.message
+    });
+  }
+}
+
+/**
+ * Sezon Takvimi Aylık Dağılım Controller
+ * Her ay için önerilen pazar dağılımı
+ */
+async function sezonTakvimiAylikController(req, res) {
+  try {
+    const ayIsimleri = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+                        'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    
+    // Mevsimsel talep pattern'i al
+    const [mevsimselPattern] = await pool.execute(`
+      SELECT 
+        Ay,
+        AVG(TahminiTalep_Ton) as OrtalamaTalep
+      FROM il_sezonsal_ek_veri
+      GROUP BY Ay
+      ORDER BY Ay
+    `);
+    
+    // Toplam yıllık talep
+    const toplamYillikTalep = mevsimselPattern.reduce((sum, m) => sum + parseFloat(m.OrtalamaTalep || 0), 0);
+    
+    // Ülke bazlı talep ve lojistik verilerini al
+    const [ulkeTalepleri] = await pool.execute(`
+      SELECT 
+        u.UlkeID,
+        u.UlkeAdi,
+        COALESCE(p.Talep_Ton, 0) as YillikTalep,
+        COALESCE(MIN(l.BirimMaliyet_USD), 100) as MinLojistikMaliyet
+      FROM ulkeler u
+      LEFT JOIN pazar_talep_verileri p ON u.UlkeID = p.UlkeID AND p.Yil = 2025
+      INNER JOIN lojistik_maliyetleri l ON u.UlkeID = l.UlkeID
+      GROUP BY u.UlkeID, u.UlkeAdi, p.Talep_Ton
+      ORDER BY YillikTalep DESC
+      LIMIT 6
+    `);
+    
+    // Toplam kapasite
+    const [kapasiteData] = await pool.execute(`
+      SELECT SUM(MevcutKapasite_Ton) as toplamKapasite FROM uretim_alanlari
+    `);
+    const aylikKapasite = (parseFloat(kapasiteData[0]?.toplamKapasite) || 100) / 12;
+    
+    // Aylık dağılım hesapla
+    const aylikDagilim = [];
+    
+    for (let ay = 1; ay <= 12; ay++) {
+      const mevsimselData = mevsimselPattern.find(m => m.Ay === ay);
+      const aylikTalepOrani = mevsimselData ? parseFloat(mevsimselData.OrtalamaTalep) / toplamYillikTalep : 1/12;
+      
+      // Sezon bazlı ülke önceliği
+      let sezon = '';
+      let ulkeDagilimi = [];
+      
+      if (ay >= 3 && ay <= 5) {
+        // İlkbahar - Türkiye ve yakın pazarlar
+        sezon = 'İlkbahar (Hasat Başlangıcı)';
+        ulkeDagilimi = hesaplaUlkeDagilimi(ulkeTalepleri, 'ilkbahar', aylikKapasite * aylikTalepOrani * 12);
+      } else if (ay >= 6 && ay <= 8) {
+        // Yaz - Tüm pazarlara dağıtım
+        sezon = 'Yaz (Pik Sezon)';
+        ulkeDagilimi = hesaplaUlkeDagilimi(ulkeTalepleri, 'yaz', aylikKapasite * aylikTalepOrani * 12);
+      } else if (ay >= 9 && ay <= 11) {
+        // Sonbahar - Depolama ve seçici ihracat
+        sezon = 'Sonbahar (Depolama Sezonu)';
+        ulkeDagilimi = hesaplaUlkeDagilimi(ulkeTalepleri, 'sonbahar', aylikKapasite * aylikTalepOrani * 12);
+      } else {
+        // Kış - Dondurulmuş ürün ağırlıklı
+        sezon = 'Kış (Düşük Sezon)';
+        ulkeDagilimi = hesaplaUlkeDagilimi(ulkeTalepleri, 'kis', aylikKapasite * aylikTalepOrani * 12);
+      }
+      
+      aylikDagilim.push({
+        ay: ay,
+        ayAdi: ayIsimleri[ay - 1],
+        sezon: sezon,
+        tahminiTalep: Math.round(toplamYillikTalep * aylikTalepOrani),
+        talepOrani: (aylikTalepOrani * 100).toFixed(1),
+        ulkeDagilimi: ulkeDagilimi
+      });
+    }
+    
+    res.json({
+      success: true,
+      data: {
+        aylikDagilim: aylikDagilim,
+        toplamYillikTalep: Math.round(toplamYillikTalep),
+        aylikOrtalama: Math.round(toplamYillikTalep / 12)
+      }
+    });
+  } catch (error) {
+    console.error('Aylık dağılım hatası:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Aylık dağılım hesaplanamadı',
+      error: error.message
+    });
+  }
+}
+
+/**
+ * Ülke dağılımı hesaplama yardımcı fonksiyonu
+ */
+function hesaplaUlkeDagilimi(ulkeler, sezon, toplamMiktar) {
+  // Sezona göre ağırlık faktörleri
+  const sezonFaktorleri = {
+    'ilkbahar': { 'Türkiye': 0.50, 'diger': 0.50 },
+    'yaz': { 'Türkiye': 0.35, 'diger': 0.65 },
+    'sonbahar': { 'Türkiye': 0.40, 'diger': 0.60 },
+    'kis': { 'Türkiye': 0.45, 'diger': 0.55 }
+  };
+  
+  const faktor = sezonFaktorleri[sezon] || { 'Türkiye': 0.40, 'diger': 0.60 };
+  const dagilim = [];
+  
+  // Türkiye'yi bul
+  const turkiye = ulkeler.find(u => u.UlkeAdi === 'Türkiye');
+  const digerUlkeler = ulkeler.filter(u => u.UlkeAdi !== 'Türkiye');
+  
+  if (turkiye) {
+    dagilim.push({
+      ulkeId: turkiye.UlkeID,
+      ulkeAdi: turkiye.UlkeAdi,
+      miktar: Math.round(toplamMiktar * faktor['Türkiye']),
+      yuzde: (faktor['Türkiye'] * 100).toFixed(0),
+      durum: 'aktif'
+    });
+  }
+  
+  // Diğer ülkeleri talep ve lojistik maliyetine göre dağıt
+  const digerToplam = toplamMiktar * faktor['diger'];
+  const digerToplamTalep = digerUlkeler.reduce((sum, u) => sum + parseFloat(u.YillikTalep || 0), 0);
+  
+  digerUlkeler.slice(0, 4).forEach(ulke => {
+    const talepOrani = digerToplamTalep > 0 ? parseFloat(ulke.YillikTalep || 0) / digerToplamTalep : 0.25;
+    const maliyet = parseFloat(ulke.MinLojistikMaliyet) || 100;
+    // Düşük maliyet = yüksek öncelik
+    const maliyetFaktoru = 1 - (maliyet / 500);
+    const sonOran = (talepOrani * 0.7 + maliyetFaktoru * 0.3);
+    
+    dagilim.push({
+      ulkeId: ulke.UlkeID,
+      ulkeAdi: ulke.UlkeAdi,
+      miktar: Math.round(digerToplam * sonOran),
+      yuzde: (sonOran * faktor['diger'] * 100).toFixed(0),
+      durum: 'potansiyel'
+    });
+  });
+  
+  return dagilim;
+}
+
+/**
+ * Sezon Takvimi Pazar Bazlı Controller
+ * Her pazar için optimal aylar
+ */
+async function sezonTakvimiPazarBazliController(req, res) {
+  try {
+    const ayIsimleri = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
+                        'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+    
+    // Ülke listesi ve lojistik verileri
+    const [ulkeler] = await pool.execute(`
+      SELECT 
+        u.UlkeID,
+        u.UlkeAdi,
+        COALESCE(p.Talep_Ton, 0) as YillikTalep,
+        COALESCE(MIN(l.BirimMaliyet_USD), 100) as MinMaliyet,
+        COALESCE(MIN(l.Sure_Gun), 5) as MinSure
+      FROM ulkeler u
+      INNER JOIN lojistik_maliyetleri l ON u.UlkeID = l.UlkeID
+      LEFT JOIN pazar_talep_verileri p ON u.UlkeID = p.UlkeID AND p.Yil = 2025
+      GROUP BY u.UlkeID, u.UlkeAdi, p.Talep_Ton
+      ORDER BY 
+        CASE WHEN u.UlkeAdi = 'Türkiye' THEN 0 ELSE 1 END,
+        YillikTalep DESC
+    `);
+    
+    const pazarTakvimi = ulkeler.map(ulke => {
+      const isTurkiye = ulke.UlkeAdi === 'Türkiye';
+      const maliyet = parseFloat(ulke.MinMaliyet) || 100;
+      const sure = parseInt(ulke.MinSure) || 5;
+      
+      // Optimal ayları belirle
+      let optimalAylar = [];
+      let yogunluklar = [];
+      
+      if (isTurkiye) {
+        // Türkiye - tüm yıl ama özellikle hasat sezonu
+        optimalAylar = [3, 4, 5, 6, 7, 8]; // Mart-Ağustos
+        yogunluklar = [1,2,3,4,5,6,7,8,9,10,11,12].map(ay => ({
+          ay: ay,
+          ayAdi: ayIsimleri[ay-1],
+          yogunluk: ay >= 3 && ay <= 8 ? 'yuksek' : 'orta'
+        }));
+      } else if (maliyet < 100) {
+        // Yakın pazarlar - yaz ve sonbahar
+        optimalAylar = [5, 6, 7, 8, 9];
+        yogunluklar = [1,2,3,4,5,6,7,8,9,10,11,12].map(ay => ({
+          ay: ay,
+          ayAdi: ayIsimleri[ay-1],
+          yogunluk: ay >= 5 && ay <= 9 ? 'yuksek' : (ay >= 3 && ay <= 11 ? 'orta' : 'dusuk')
+        }));
+      } else if (maliyet < 200) {
+        // Orta mesafe - pik sezon
+        optimalAylar = [6, 7, 8];
+        yogunluklar = [1,2,3,4,5,6,7,8,9,10,11,12].map(ay => ({
+          ay: ay,
+          ayAdi: ayIsimleri[ay-1],
+          yogunluk: ay >= 6 && ay <= 8 ? 'yuksek' : (ay >= 4 && ay <= 10 ? 'orta' : 'dusuk')
+        }));
+      } else {
+        // Uzak pazarlar - sadece pik
+        optimalAylar = [6, 7];
+        yogunluklar = [1,2,3,4,5,6,7,8,9,10,11,12].map(ay => ({
+          ay: ay,
+          ayAdi: ayIsimleri[ay-1],
+          yogunluk: ay >= 6 && ay <= 7 ? 'yuksek' : (ay >= 5 && ay <= 8 ? 'orta' : 'dusuk')
+        }));
+      }
+      
+      return {
+        ulkeId: ulke.UlkeID,
+        ulkeAdi: ulke.UlkeAdi,
+        durum: isTurkiye ? 'aktif' : 'potansiyel',
+        yillikTalep: parseFloat(ulke.YillikTalep) || 0,
+        minMaliyet: maliyet,
+        minSure: sure,
+        optimalAylar: optimalAylar.map(a => ayIsimleri[a-1]),
+        aylikYogunluk: yogunluklar
+      };
+    });
+    
+    res.json({
+      success: true,
+      data: pazarTakvimi
+    });
+  } catch (error) {
+    console.error('Pazar bazlı takvim hatası:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Pazar takvimi hesaplanamadı',
+      error: error.message
+    });
+  }
+}
+
+/**
+ * Sezon Takvimi Optimizasyon Controller
+ * Belirli ay için detaylı öneri
+ */
+async function sezonTakvimiOptimizasyonController(req, res) {
+  try {
+    const { ay } = req.query;
+    const secilenAy = parseInt(ay) || new Date().getMonth() + 1;
+    
+    const ayIsimleri = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+                        'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    
+    // Bu ay için mevsimsel veri
+    const [mevsimsel] = await pool.execute(`
+      SELECT AVG(TahminiTalep_Ton) as Talep, AVG(OrtalamaHalFiyat_TL) as Fiyat
+      FROM il_sezonsal_ek_veri WHERE Ay = ?
+    `, [secilenAy]);
+    
+    // Kapasite
+    const [kapasite] = await pool.execute(`
+      SELECT SUM(MevcutKapasite_Ton) as Kapasite FROM uretim_alanlari
+    `);
+    const aylikKapasite = (parseFloat(kapasite[0]?.Kapasite) || 100) / 12;
+    
+    // Sezon belirleme (önce sezon belirle, sonra ülke filtrele)
+    let sezon = '';
+    let oneri = '';
+    let maliyetEsigi = 500; // Varsayılan: tüm pazarlar
+    
+    if (secilenAy >= 3 && secilenAy <= 5) {
+      sezon = 'İlkbahar';
+      oneri = 'Hasat sezonu başlangıcı. Taze ürün ihracatına odaklanın. Türkiye ve yakın pazarlara öncelik verin.';
+      maliyetEsigi = 200; // Yakın + orta mesafe pazarlar
+    } else if (secilenAy >= 6 && secilenAy <= 8) {
+      sezon = 'Yaz';
+      oneri = 'Pik sezon! Tüm pazarlara maksimum sevkiyat yapın. Lojistik kapasitesini artırın.';
+      maliyetEsigi = 600; // Tüm pazarlar dahil
+    } else if (secilenAy >= 9 && secilenAy <= 11) {
+      sezon = 'Sonbahar';
+      oneri = 'Hasat sonu. Depolama kapasitesini değerlendirin. Dondurulmuş ürün oranını artırın.';
+      maliyetEsigi = 350; // Orta mesafe pazarlar
+    } else {
+      sezon = 'Kış';
+      oneri = 'Düşük sezon. Stoktan satış yapın. Yakın pazarlara dondurulmuş ürün gönderin.';
+      maliyetEsigi = 200; // Sadece yakın pazarlar (düşük lojistik)
+    }
+    
+    // Ülkeler ve lojistik - sezona göre filtreleme
+    const [ulkeler] = await pool.execute(`
+      SELECT 
+        u.UlkeID, u.UlkeAdi,
+        COALESCE(p.Talep_Ton, 0) as Talep,
+        MIN(l.BirimMaliyet_USD) as Maliyet,
+        MIN(l.Sure_Gun) as Sure
+      FROM ulkeler u
+      INNER JOIN lojistik_maliyetleri l ON u.UlkeID = l.UlkeID
+      LEFT JOIN pazar_talep_verileri p ON u.UlkeID = p.UlkeID AND p.Yil = 2025
+      GROUP BY u.UlkeID, u.UlkeAdi, p.Talep_Ton
+      HAVING u.UlkeAdi = 'Türkiye' OR MIN(l.BirimMaliyet_USD) <= ?
+      ORDER BY 
+        CASE WHEN u.UlkeAdi = 'Türkiye' THEN 0 ELSE 1 END,
+        MIN(l.BirimMaliyet_USD) ASC,
+        Talep DESC
+    `, [maliyetEsigi]);
+    
+    // Önerilen dağılım
+    const dagilim = ulkeler.slice(0, 5).map((u, idx) => {
+      const isTurkiye = u.UlkeAdi === 'Türkiye';
+      let oran = 0;
+      
+      if (isTurkiye) {
+        oran = secilenAy >= 3 && secilenAy <= 8 ? 45 : 55;
+      } else {
+        const kalanOran = isTurkiye ? 0 : (100 - 45) / 4;
+        oran = Math.round(kalanOran * (1 - idx * 0.15));
+      }
+      
+      return {
+        ulkeAdi: u.UlkeAdi,
+        durum: isTurkiye ? 'aktif' : 'potansiyel',
+        onerilenOran: oran,
+        onerilenMiktar: Math.round(aylikKapasite * oran / 100),
+        lojistikMaliyet: parseFloat(u.Maliyet) || 100,
+        teslimSuresi: parseInt(u.Sure) || 5
+      };
+    });
+    
+    res.json({
+      success: true,
+      data: {
+        ay: secilenAy,
+        ayAdi: ayIsimleri[secilenAy - 1],
+        sezon: sezon,
+        tahminiTalep: Math.round(parseFloat(mevsimsel[0]?.Talep) || 0),
+        tahminiKapasite: Math.round(aylikKapasite),
+        oneri: oneri,
+        pazarDagilimi: dagilim,
+        kararOzeti: {
+          baslik: `${ayIsimleri[secilenAy - 1]} Ayı İhracat Stratejisi`,
+          aciklama: oneri,
+          oncelikliPazar: dagilim[0]?.ulkeAdi || 'Türkiye',
+          toplamSevkiyat: Math.round(aylikKapasite)
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Optimizasyon hatası:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Optimizasyon hesaplanamadı',
+      error: error.message
+    });
+  }
+}
+
 module.exports = {
   kurSimulasyonController,
   canliKurGetirController,
@@ -3119,6 +3942,17 @@ module.exports = {
   urunFormuKarEgrisiController,
   depolamaVerileriController,
   depolamaSimulasyonController,
-  piyasayaSurmeZamaniController
+  piyasayaSurmeZamaniController,
+  // 10. Lojistik Yöntem Seçimi
+  lojistikUlkeListesiController,
+  lojistikSirketListesiController,
+  lojistikAnalizController,
+  lojistikKarsilastirmaController,
+  lojistikKPIController,
+  // 11. İhracat Sezon Takvimi
+  sezonTakvimiKPIController,
+  sezonTakvimiAylikController,
+  sezonTakvimiPazarBazliController,
+  sezonTakvimiOptimizasyonController
 };
 

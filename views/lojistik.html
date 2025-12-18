@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lojistik Yöntem Seçimi - Karar Destek Sistemi</title>
+    <link rel="stylesheet" href="css/style.css?v=3.0.0">
+    <link rel="stylesheet" href="css/lojistik.css?v=1.0.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="lojistik-wrapper">
+        <nav class="lojistik-nav">
+            <a href="/" class="nav-back">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                <span>Ana Sayfa</span>
+            </a>
+        </nav>
+
+        <div class="lojistik-container">
+            <header class="lojistik-header">
+                <div class="header-content">
+                    <h1 class="page-title">🚢 Lojistik Yöntem Seçimi</h1>
+                    <p class="page-subtitle">Mısır'dan (üretim merkezi) hedef pazarlara en uygun taşıma yöntemi ve lojistik şirket seçimi</p>
+                </div>
+                <div class="header-info">
+                    <span class="info-badge aktif">🇹🇷 Türkiye - Aktif Pazar</span>
+                    <span class="info-badge potansiyel">🌍 Diğer Ülkeler - Potansiyel Pazarlar</span>
+                </div>
+            </header>
+
+            <!-- KPI Kartları - Hibrit Model -->
+            <section class="kpi-section">
+                <div class="kpi-grid">
+                    <div class="kpi-card turkiye">
+                        <div class="kpi-icon">🇹🇷</div>
+                        <div class="kpi-content">
+                            <div class="kpi-value" id="kpi-tr-min">-</div>
+                            <div class="kpi-label">TR Min. Maliyet</div>
+                            <div class="kpi-meta" id="kpi-tr-meta">Aktif Pazar</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🎯</div>
+                        <div class="kpi-content">
+                            <div class="kpi-value" id="kpi-potansiyel-sayi">-</div>
+                            <div class="kpi-label">Potansiyel Pazar</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">💰</div>
+                        <div class="kpi-content">
+                            <div class="kpi-value" id="kpi-en-ucuz-potansiyel">-</div>
+                            <div class="kpi-label">En Ucuz Potansiyel</div>
+                            <div class="kpi-meta" id="kpi-potansiyel-meta">-</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card highlight">
+                        <div class="kpi-icon">📊</div>
+                        <div class="kpi-content">
+                            <div class="kpi-value" id="kpi-tr-avantaj">-</div>
+                            <div class="kpi-label">TR Avantajı</div>
+                            <div class="kpi-meta" id="kpi-karar-oneri">-</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analiz Formu -->
+            <section class="analiz-section">
+                <div class="section-header">
+                    <h2 class="section-title">📊 Lojistik Analizi</h2>
+                    <p class="section-description">Hedef pazarı ve sevkiyat miktarını seçerek en uygun taşıma yöntemini belirleyin</p>
+                </div>
+
+                <div class="analiz-form-card">
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label class="field-label">
+                                <span class="label-text">Hedef Pazar</span>
+                            </label>
+                            <select id="ulke-select" class="form-select">
+                                <option value="">Ülke Seçin...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-field">
+                            <label class="field-label">
+                                <span class="label-text">Sevkiyat Miktarı</span>
+                                <span class="label-unit">Ton</span>
+                            </label>
+                            <input type="number" id="miktar-input" class="form-input" value="10" min="1" max="1000" step="1">
+                        </div>
+                    </div>
+                    
+                    <button class="btn-primary" onclick="analizYap()">
+                        <span>Analiz Yap</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="5 12 19 12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Sonuçlar Bölümü -->
+            <section class="sonuclar-section" id="sonuclar-section" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title" id="sonuc-baslik">📦 Sonuçlar</h2>
+                </div>
+
+                <!-- Özet Kartları -->
+                <div class="sonuc-ozet-grid" id="sonuc-ozet"></div>
+
+                <!-- Grafikler -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Taşıma Yöntemi Karşılaştırması</h3>
+                            <p class="chart-subtitle">Maliyet ve süre bazında karşılaştırma</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="yontem-karsilastirma-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Şirket Bazlı Maliyet</h3>
+                            <p class="chart-subtitle">Her şirketin toplam maliyet karşılaştırması</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="sirket-maliyet-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detaylı Tablo -->
+                <div class="tablo-card">
+                    <div class="tablo-header">
+                        <h3 class="tablo-title">📋 Tüm Seçenekler</h3>
+                    </div>
+                    <div class="tablo-wrapper">
+                        <table class="lojistik-tablo" id="secenekler-tablo">
+                            <thead>
+                                <tr>
+                                    <th>Şirket</th>
+                                    <th>Taşıma Türü</th>
+                                    <th>Süre (Gün)</th>
+                                    <th>Fire Oranı</th>
+                                    <th>Toplam Maliyet</th>
+                                    <th>Birim Net Maliyet</th>
+                                    <th>Öneri</th>
+                                </tr>
+                            </thead>
+                            <tbody id="secenekler-tbody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Karar Özeti -->
+                <div class="karar-ozeti-section" id="karar-ozeti">
+                    <div class="karar-ozeti-header">
+                        <div class="karar-ozeti-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 11l3 3L22 4"/>
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                            </svg>
+                        </div>
+                        <h3 class="karar-ozeti-title">Karar Özeti</h3>
+                    </div>
+                    <div class="karar-ozeti-content" id="karar-ozeti-icerik">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tüm Ülkeler Karşılaştırma -->
+            <section class="karsilastirma-section">
+                <div class="section-header">
+                    <h2 class="section-title">🌐 Tüm Pazarlar - Lojistik Özeti</h2>
+                    <p class="section-description">Mısır'dan hedef pazarlara lojistik karşılaştırması (🟢 Aktif | 🟡 Potansiyel)</p>
+                </div>
+                
+                <div class="tablo-card">
+                    <div class="tablo-wrapper">
+                        <table class="lojistik-tablo" id="karsilastirma-tablo">
+                            <thead>
+                                <tr>
+                                    <th>Hedef Pazar</th>
+                                    <th>Durum</th>
+                                    <th>Önerilen Yöntem</th>
+                                    <th>Şirket</th>
+                                    <th>Süre (Gün)</th>
+                                    <th>Maliyet (USD)</th>
+                                    <th>Risk Skoru</th>
+                                </tr>
+                            </thead>
+                            <tbody id="karsilastirma-tbody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="js/lojistik.js?v=1.0.0"></script>
+</body>
+</html>
+

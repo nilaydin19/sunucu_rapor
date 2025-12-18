@@ -1,0 +1,555 @@
+/* ============================================
+   İhracat Sezon Takvimi - Power BI Tasarım
+   ============================================ */
+
+.sezon-wrapper {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f1419 0%, #1a2634 50%, #0f1419 100%);
+    padding-bottom: 60px;
+}
+
+/* Navigation */
+.sezon-nav {
+    padding: 20px 40px;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    padding: 8px 16px;
+    border-radius: 8px;
+}
+
+.nav-back:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #4ecdc4;
+    transform: translateX(-4px);
+}
+
+/* Container */
+.sezon-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+
+/* Header */
+.sezon-header {
+    text-align: center;
+    margin-bottom: 48px;
+}
+
+.page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 16px 0;
+    text-shadow: 0 4px 20px rgba(78, 205, 196, 0.3);
+}
+
+.page-subtitle {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0 0 20px 0;
+}
+
+.header-badges {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.badge {
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.badge.aktif {
+    background: linear-gradient(135deg, rgba(0, 255, 136, 0.2) 0%, rgba(0, 200, 100, 0.1) 100%);
+    border: 2px solid #00ff88;
+    color: #00ff88;
+}
+
+.badge.potansiyel {
+    background: linear-gradient(135deg, rgba(255, 204, 0, 0.2) 0%, rgba(255, 150, 0, 0.1) 100%);
+    border: 2px solid #ffcc00;
+    color: #ffcc00;
+}
+
+.badge.uretim {
+    background: linear-gradient(135deg, rgba(255, 107, 107, 0.2) 0%, rgba(200, 80, 80, 0.1) 100%);
+    border: 2px solid #ff6b6b;
+    color: #ff6b6b;
+}
+
+.kpi-card.turkiye {
+    background: linear-gradient(145deg, rgba(0, 255, 136, 0.15) 0%, rgba(0, 200, 100, 0.05) 100%);
+    border-color: rgba(0, 255, 136, 0.4);
+}
+
+/* KPI Section */
+.kpi-section {
+    margin-bottom: 40px;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.kpi-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.3s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(78, 205, 196, 0.2);
+    border-color: rgba(78, 205, 196, 0.3);
+}
+
+.kpi-card.highlight {
+    background: linear-gradient(145deg, rgba(78, 205, 196, 0.2) 0%, rgba(78, 205, 196, 0.05) 100%);
+    border-color: rgba(78, 205, 196, 0.4);
+}
+
+.kpi-icon {
+    font-size: 36px;
+}
+
+.kpi-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.kpi-label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+}
+
+/* Section Headers */
+.section-header {
+    margin-bottom: 24px;
+}
+
+.section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0 0 8px 0;
+}
+
+.section-description {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.6);
+    margin: 0;
+}
+
+/* Ay Seçimi Grid */
+.ay-secimi-section {
+    margin-bottom: 40px;
+}
+
+.ay-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 10px;
+}
+
+.ay-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 16px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.ay-card:hover {
+    transform: translateY(-4px);
+    border-color: #4ecdc4;
+    box-shadow: 0 8px 20px rgba(78, 205, 196, 0.2);
+}
+
+.ay-card.secili {
+    background: linear-gradient(145deg, rgba(78, 205, 196, 0.3) 0%, rgba(78, 205, 196, 0.1) 100%);
+    border-color: #4ecdc4;
+}
+
+.ay-card.ilkbahar {
+    border-left: 4px solid #00ff88;
+}
+
+.ay-card.yaz {
+    border-left: 4px solid #ffcc00;
+}
+
+.ay-card.sonbahar {
+    border-left: 4px solid #ff9966;
+}
+
+.ay-card.kis {
+    border-left: 4px solid #6699ff;
+}
+
+.ay-card .ay-adi {
+    font-weight: 700;
+    font-size: 14px;
+    color: #ffffff;
+    margin-bottom: 4px;
+}
+
+.ay-card .ay-oran {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* Detay Section */
+.detay-section {
+    margin-bottom: 40px;
+}
+
+.detay-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.detay-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 28px;
+}
+
+.card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0 0 20px 0;
+}
+
+.chart-wrapper {
+    height: 280px;
+    position: relative;
+}
+
+/* Tablo */
+.tablo-wrapper {
+    overflow-x: auto;
+}
+
+.sezon-tablo {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.sezon-tablo th {
+    text-align: left;
+    padding: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.sezon-tablo td {
+    padding: 12px;
+    font-size: 14px;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sezon-tablo .badge-mini {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.badge-mini.aktif {
+    background: rgba(0, 255, 136, 0.2);
+    color: #00ff88;
+}
+
+.badge-mini.potansiyel {
+    background: rgba(255, 204, 0, 0.2);
+    color: #ffcc00;
+}
+
+/* Takvim Tablosu */
+.takvim-section {
+    margin-bottom: 40px;
+}
+
+.takvim-wrapper {
+    overflow-x: auto;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 20px;
+}
+
+.takvim-tablo {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.takvim-tablo th {
+    padding: 12px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.7);
+    text-align: center;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.takvim-tablo th:first-child {
+    text-align: left;
+    min-width: 120px;
+}
+
+.takvim-tablo td {
+    padding: 10px 8px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.takvim-tablo td:first-child {
+    text-align: left;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.takvim-tablo .cell {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+.takvim-tablo .cell.yuksek {
+    background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+}
+
+.takvim-tablo .cell.orta {
+    background: linear-gradient(135deg, #ffcc00 0%, #ff9900 100%);
+}
+
+.takvim-tablo .cell.dusuk {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.yillik-grafik-wrapper {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 24px;
+    height: 350px;
+}
+
+.sevkiyat-detay {
+    padding: 16px 0;
+}
+
+.sevkiyat-detay .detay-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border-left: 4px solid #4ecdc4;
+}
+
+.sevkiyat-detay .detay-item .label {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 14px;
+}
+
+.sevkiyat-detay .detay-item .value {
+    font-weight: 700;
+    font-size: 18px;
+    color: #ffffff;
+}
+
+.sevkiyat-detay .detay-item .value.success {
+    color: #00ff88;
+}
+
+.sevkiyat-detay .detay-item .value.warning {
+    color: #ffcc00;
+}
+
+.takvim-legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 16px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.legend-item .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+.dot.yuksek {
+    background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+}
+
+.dot.orta {
+    background: linear-gradient(135deg, #ffcc00 0%, #ff9900 100%);
+}
+
+.dot.dusuk {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Karar Özeti */
+.karar-ozeti-section {
+    background: linear-gradient(145deg, rgba(78, 205, 196, 0.1) 0%, rgba(78, 205, 196, 0.02) 100%);
+    border: 1px solid rgba(78, 205, 196, 0.3);
+    border-radius: 20px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+}
+
+.karar-ozeti-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #4ecdc4 0%, #00ff88 100%);
+}
+
+.karar-ozeti-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.karar-ozeti-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #4ecdc4 0%, #00ff88 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0f1419;
+}
+
+.karar-ozeti-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+}
+
+.karar-ozeti-content {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.8;
+}
+
+.karar-ozeti-content .highlight {
+    color: #4ecdc4;
+    font-weight: 600;
+}
+
+.karar-ozeti-content .success {
+    color: #00ff88;
+    font-weight: 600;
+}
+
+.karar-ozeti-content .warning {
+    color: #ffcc00;
+    font-weight: 600;
+}
+
+.oneri-kutusu {
+    background: rgba(78, 205, 196, 0.1);
+    border-left: 4px solid #4ecdc4;
+    padding: 16px;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .ay-grid {
+        grid-template-columns: repeat(6, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .sezon-container {
+        padding: 24px 16px;
+    }
+    
+    .page-title {
+        font-size: 32px;
+    }
+    
+    .ay-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .detay-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+

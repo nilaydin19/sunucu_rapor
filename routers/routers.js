@@ -185,6 +185,39 @@ router.get('/depolama/simulasyon', controllers.depolamaSimulasyonController);
 // Piyasaya sürme zamanı analizi
 router.get('/depolama/piyasaya-surme', controllers.piyasayaSurmeZamaniController);
 
+// ============================================
+// LOJİSTİK YÖNTEM SEÇİMİ MODÜLÜ
+// ============================================
+// Lojistik verisi olan ülke listesi
+router.get('/lojistik/ulkeler', controllers.lojistikUlkeListesiController);
+
+// Lojistik şirket listesi
+router.get('/lojistik/sirketler', controllers.lojistikSirketListesiController);
+
+// Lojistik KPI verileri
+router.get('/lojistik/kpi', controllers.lojistikKPIController);
+
+// Ülke bazlı lojistik analizi
+router.get('/lojistik/analiz', controllers.lojistikAnalizController);
+
+// Tüm ülkeler için karşılaştırma özeti
+router.get('/lojistik/karsilastirma', controllers.lojistikKarsilastirmaController);
+
+// ============================================
+// İHRACAT SEZON TAKVİMİ MODÜLÜ
+// ============================================
+// Sezon takvimi KPI verileri
+router.get('/sezon-takvimi/kpi', controllers.sezonTakvimiKPIController);
+
+// Aylık dağılım (12 ay için pazar dağılımı)
+router.get('/sezon-takvimi/aylik', controllers.sezonTakvimiAylikController);
+
+// Pazar bazlı takvim (her pazar için optimal aylar)
+router.get('/sezon-takvimi/pazar-bazli', controllers.sezonTakvimiPazarBazliController);
+
+// Belirli ay için optimizasyon önerisi
+router.get('/sezon-takvimi/optimizasyon', controllers.sezonTakvimiOptimizasyonController);
+
 // API Route'ları (henüz implement edilmedi)
 // router.get('/pazar-risk/:ulkeId', controllers.pazarRiskController);
 // router.get('/sozlesme-finansman/:sozlesmeId', controllers.sozlesmeFinansmanController);

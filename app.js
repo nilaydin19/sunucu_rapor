@@ -107,6 +107,16 @@ app.get('/depolama', (req, res) => {
   res.sendFile(path.join(__dirname, 'views', 'depolama.html'));
 });
 
+// Lojistik Yöntem Seçimi sayfası
+app.get('/lojistik', (req, res) => {
+  res.sendFile(path.join(__dirname, 'views', 'lojistik.html'));
+});
+
+// 11. İhracat Sezon Takvimi
+app.get('/sezon-takvimi', (req, res) => {
+  res.sendFile(path.join(__dirname, 'views', 'sezon-takvimi.html'));
+});
+
 // Eski talep-tahmin linkini yeni sayfaya yönlendir
 app.get('/talep-tahmin', (req, res) => {
   res.redirect('/uretim-kapasite');

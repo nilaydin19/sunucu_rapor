@@ -216,6 +216,77 @@ function sonuclariGoster(data) {
     
     // Grafik oluştur
     grafikOlustur(data);
+    
+    // Karar özeti oluştur
+    kararOzetiOlustur(data);
+}
+
+/**
+ * Karar Özeti Oluştur
+ */
+function kararOzetiOlustur(data) {
+    const ozetIcerik = document.getElementById('karar-ozeti-icerik');
+    if (!ozetIcerik) return;
+    
+    const kurDegisim = data.hedefKur.farkYuzde;
+    const maliyetDegisim = data.maliyetAnalizi.farkYuzde;
+    const maliyetFark = data.maliyetAnalizi.farkTL;
+    
+    // Risk seviyesi belirleme
+    let riskSeviyesi = '';
+    let riskClass = '';
+    let stratejiOneri = '';
+    let aksiyon = '';
+    
+    if (kurDegisim > 10) {
+        riskSeviyesi = 'YÜKSEK RİSK';
+        riskClass = 'warning';
+        stratejiOneri = 'Acil hedging stratejisi uygulanmalı';
+        aksiyon = 'Forward sözleşme veya opsiyon alımı değerlendirilmeli. Döviz pozisyonları minimize edilmeli.';
+    } else if (kurDegisim > 5) {
+        riskSeviyesi = 'ORTA RİSK';
+        riskClass = 'highlight';
+        stratejiOneri = 'Kısmi hedging önerilir';
+        aksiyon = 'Döviz gelirlerinin bir kısmı forward\'a bağlanabilir. Maliyet optimizasyonu yapılmalı.';
+    } else if (kurDegisim > 0) {
+        riskSeviyesi = 'DÜŞÜK RİSK';
+        riskClass = 'success';
+        stratejiOneri = 'Mevcut pozisyon korunabilir';
+        aksiyon = 'Piyasa yakından takip edilmeli, ani değişimlere karşı hazırlıklı olunmalı.';
+    } else {
+        riskSeviyesi = 'FIRSAT';
+        riskClass = 'success';
+        stratejiOneri = 'Kur avantajı değerlendirilmeli';
+        aksiyon = 'İhracat fiyatları rekabetçi tutulabilir. Ek pazar penetrasyonu için uygun dönem.';
+    }
+    
+    ozetIcerik.innerHTML = `
+        <p><strong>📊 Senaryo Analizi:</strong></p>
+        <ul style="margin: 10px 0 15px 20px; line-height: 1.8;">
+            <li>Mevcut Kur: <span class="highlight-text">${data.mevcutKur.deger.toFixed(2)} TL</span></li>
+            <li>Hedef Kur: <span class="${kurDegisim > 0 ? 'warning' : 'success'}-text">${data.hedefKur.deger.toFixed(2)} TL</span> 
+                (${kurDegisim > 0 ? '+' : ''}${kurDegisim.toFixed(2)}%)</li>
+            <li>Maliyet Etkisi: <span class="${maliyetFark > 0 ? 'warning' : 'success'}-text">
+                ${maliyetFark > 0 ? '+' : ''}${maliyetFark.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} TL</span></li>
+        </ul>
+        
+        <p><strong>⚠️ Risk Değerlendirmesi:</strong> <span class="${riskClass}-text">${riskSeviyesi}</span></p>
+        
+        <p style="margin-top: 15px;"><strong>📈 Strateji Önerisi:</strong></p>
+        <p style="margin: 5px 0 15px 0; padding: 12px; background: rgba(102, 126, 234, 0.1); border-radius: 8px; border-left: 4px solid #667eea;">
+            ${stratejiOneri}
+        </p>
+        
+        <p><strong>💡 Aksiyon:</strong></p>
+        <p style="margin: 5px 0;">${aksiyon}</p>
+        
+        ${maliyetFark > 50000 ? `
+        <div style="margin-top: 15px; padding: 12px; background: rgba(229, 62, 62, 0.1); border-radius: 8px; border-left: 4px solid #e53e3e;">
+            <strong>⚡ Kritik Uyarı:</strong> Maliyet artışı ${maliyetFark.toLocaleString('tr-TR')} TL seviyesinde. 
+            Üst yönetime bilgilendirme yapılması önerilir.
+        </div>
+        ` : ''}
+    `;
 }
 
 /**

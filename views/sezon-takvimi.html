@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İhracat Sezon Takvimi - Karar Destek Sistemi</title>
+    <link rel="stylesheet" href="css/style.css?v=3.0.0">
+    <link rel="stylesheet" href="css/sezon-takvimi.css?v=1.0.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="sezon-wrapper">
+        <nav class="sezon-nav">
+            <a href="/" class="nav-back">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                <span>Ana Sayfa</span>
+            </a>
+        </nav>
+
+        <div class="sezon-container">
+            <header class="sezon-header">
+                <div class="header-content">
+                    <h1 class="page-title">📅 Türkiye İhracat Takvimi</h1>
+                    <p class="page-subtitle">Mısır → Türkiye aylık sevkiyat planlaması ve sezonsal optimizasyon</p>
+                </div>
+                <div class="header-badges">
+                    <span class="badge aktif">🇹🇷 Türkiye - Aktif Pazar</span>
+                    <span class="badge uretim">🇪🇬 Mısır - Üretim Merkezi</span>
+                </div>
+            </header>
+
+            <!-- KPI Kartları - Türkiye Odaklı -->
+            <section class="kpi-section">
+                <div class="kpi-grid">
+                    <div class="kpi-card turkiye">
+                        <div class="kpi-icon">🇹🇷</div>
+                        <div class="kpi-content">
+                            <div class="kpi-value" id="kpi-turkiye-talep">-</div>
+                            <div class="kpi-label">Türkiye Yıllık Talep</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">📦</div>
+                        <div class="kpi-content">
+                            <div class="kpi-value" id="kpi-kapasite">-</div>
+                            <div class="kpi-label">Üretim Kapasitesi</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card highlight">
+                        <div class="kpi-icon">🌸</div>
+                        <div class="kpi-content">
+                            <div class="kpi-value" id="kpi-sezon">-</div>
+                            <div class="kpi-label">Şu Anki Sezon</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🚢</div>
+                        <div class="kpi-content">
+                            <div class="kpi-value" id="kpi-lojistik">$45</div>
+                            <div class="kpi-label">Lojistik Maliyet</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ay Seçimi -->
+            <section class="ay-secimi-section">
+                <div class="section-header">
+                    <h2 class="section-title">🗓️ Ay Bazlı Analiz</h2>
+                    <p class="section-description">Detaylı analiz için ay seçin</p>
+                </div>
+                <div class="ay-grid" id="ay-grid">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </section>
+
+            <!-- Seçili Ay Detayı -->
+            <section class="detay-section" id="detay-section">
+                <div class="section-header">
+                    <h2 class="section-title" id="detay-baslik">📊 Ay Detayı</h2>
+                    <p class="section-description" id="detay-sezon">Sezon bilgisi</p>
+                </div>
+
+                <div class="detay-grid">
+                    <!-- Sol: Türkiye Sevkiyat Grafiği -->
+                    <div class="detay-card">
+                        <h3 class="card-title">🇹🇷 Türkiye Aylık Sevkiyat Planı</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="turkiye-sevkiyat-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Sağ: Sezon Detayları -->
+                    <div class="detay-card">
+                        <h3 class="card-title">📦 Sevkiyat Detayları</h3>
+                        <div class="sevkiyat-detay" id="sevkiyat-detay">
+                            <!-- JS ile doldurulacak -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Yıllık Türkiye Takvimi -->
+            <section class="takvim-section">
+                <div class="section-header">
+                    <h2 class="section-title">📆 Yıllık Türkiye Sevkiyat Takvimi</h2>
+                    <p class="section-description">Mısır → Türkiye aylık talep ve sevkiyat yoğunluğu</p>
+                </div>
+                <div class="yillik-grafik-wrapper">
+                    <canvas id="yillik-talep-chart"></canvas>
+                </div>
+                <div class="takvim-legend">
+                    <span class="legend-item"><span class="dot yuksek"></span> Pik Sezon (Yaz)</span>
+                    <span class="legend-item"><span class="dot orta"></span> Orta Sezon (İlkbahar/Sonbahar)</span>
+                    <span class="legend-item"><span class="dot dusuk"></span> Düşük Sezon (Kış)</span>
+                </div>
+            </section>
+
+            <!-- Karar Özeti -->
+            <section class="karar-ozeti-section" id="karar-ozeti">
+                <div class="karar-ozeti-header">
+                    <div class="karar-ozeti-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 11l3 3L22 4"/>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                        </svg>
+                    </div>
+                    <h3 class="karar-ozeti-title">Karar Özeti</h3>
+                </div>
+                <div class="karar-ozeti-content" id="karar-ozeti-icerik">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="js/sezon-takvimi.js?v=1.0.0"></script>
+</body>
+</html>
+

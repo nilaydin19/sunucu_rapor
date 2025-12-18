@@ -538,17 +538,10 @@ function talepTrendGrafikOlustur(data) {
     const ayIsimleri = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 
                         'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
     
-    // Verileri sırala ve hazırla
+    // Verileri sırala ve hazırla (1-12 arası sırayla)
     const sortedData = talepTrendi
         .filter(v => v.ay && parseInt(v.ay) > 0 && parseInt(v.ay) <= 12) // Geçerli ay kontrolü
-        .sort((a, b) => {
-            const ayA = parseInt(a.ay) || 0;
-            const ayB = parseInt(b.ay) || 0;
-            // 12'den sonra 1 gelmeli (Aralık -> Ocak)
-            if (ayA === 12 && ayB === 1) return 1;
-            if (ayA === 1 && ayB === 12) return -1;
-            return ayA - ayB;
-        });
+        .sort((a, b) => parseInt(a.ay) - parseInt(b.ay));
     
     console.log('Sıralanmış veriler:', sortedData);
     
