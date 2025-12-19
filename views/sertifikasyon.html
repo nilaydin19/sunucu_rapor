@@ -4,25 +4,110 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sertifikasyon ve Kalite Yatırımı | Karar Destek Sistemi</title>
-    <link rel="stylesheet" href="css/sertifikasyon.css">
+    <link rel="stylesheet" href="css/powerbi-theme.css">
+    <link rel="stylesheet" href="css/module-common.css">
+    <link rel="stylesheet" href="css/sertifikasyon.css?v=8.0.0">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    <div class="dashboard">
-        <!-- Header -->
-        <header class="header">
-            <div class="header-left">
-                <a href="/" class="back-btn">← Ana Sayfa</a>
-                <h1>🏆 Sertifikasyon ve Kalite Yatırımı ROI</h1>
+    <!-- Ortak Header -->
+    <header class="main-header">
+        <div class="header-top">
+            <div class="logo-section">
+                <svg class="logo-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Güneş ışınları (arka plan) -->
+                    <g opacity="0.3">
+                        <line x1="50" y1="10" x2="50" y2="5" stroke="#2d5016" stroke-width="2"/>
+                        <line x1="50" y1="10" x2="45" y2="8" stroke="#2d5016" stroke-width="2"/>
+                        <line x1="50" y1="10" x2="55" y2="8" stroke="#2d5016" stroke-width="2"/>
+                        <line x1="50" y1="10" x2="42" y2="12" stroke="#2d5016" stroke-width="2"/>
+                        <line x1="50" y1="10" x2="58" y2="12" stroke="#2d5016" stroke-width="2"/>
+                        <line x1="50" y1="10" x2="40" y2="15" stroke="#2d5016" stroke-width="2"/>
+                        <line x1="50" y1="10" x2="60" y2="15" stroke="#2d5016" stroke-width="2"/>
+                    </g>
+                    <!-- Merkezi gövde -->
+                    <rect x="48" y="30" width="4" height="50" fill="#2d5016" rx="2"/>
+                    <!-- Alt büyük yapraklar (kalp şeklinde) -->
+                    <path d="M 50 60 Q 35 50 30 65 Q 30 75 50 85 Q 70 75 70 65 Q 70 50 50 60" fill="#2d5016"/>
+                    <!-- Üst küçük yapraklar -->
+                    <ellipse cx="50" cy="35" rx="8" ry="12" fill="#2d5016"/>
+                    <ellipse cx="50" cy="25" rx="6" ry="10" fill="#2d5016"/>
+                    <ellipse cx="50" cy="18" rx="5" ry="8" fill="#2d5016"/>
+                    <!-- Turuncu nokta (en üst) -->
+                    <circle cx="50" cy="12" r="4" fill="#f4a261"/>
+                </svg>
+                <span class="logo-text">IŞIKLILAR KDS</span>
             </div>
-            <div class="header-right">
-                <span class="update-time" id="update-time">Son güncelleme: -</span>
+            <div class="system-status-indicator" id="system-status-indicator">
+                <span class="status-dot"></span>
+                <span class="status-text">Sistem Durumu: Yükleniyor...</span>
             </div>
-        </header>
+        </div>
+        <nav class="main-nav">
+            <a href="/" class="nav-item" data-module="dashboard">
+                <span class="nav-number">🏠</span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="/kur-riski" class="nav-item" data-module="kur-riski">
+                <span class="nav-number">1</span>
+                <span class="nav-label">Kur Riski</span>
+            </a>
+            <a href="/vergi-optimizasyon" class="nav-item" data-module="vergi-optimizasyon">
+                <span class="nav-number">2</span>
+                <span class="nav-label">Vergi</span>
+            </a>
+            <a href="/pazar-onceliklendirme" class="nav-item" data-module="pazar-onceliklendirme">
+                <span class="nav-number">3</span>
+                <span class="nav-label">Pazar</span>
+            </a>
+            <a href="/sozlesme-finansman" class="nav-item" data-module="sozlesme-finansman">
+                <span class="nav-number">4</span>
+                <span class="nav-label">Sözleşme</span>
+            </a>
+            <a href="/fiyatlandirma" class="nav-item" data-module="fiyatlandirma">
+                <span class="nav-number">5</span>
+                <span class="nav-label">Fiyatlandırma</span>
+            </a>
+            <a href="/uretim-kapasite" class="nav-item" data-module="uretim-kapasite">
+                <span class="nav-number">6</span>
+                <span class="nav-label">Üretim</span>
+            </a>
+            <a href="/sertifikasyon" class="nav-item active" data-module="sertifikasyon">
+                <span class="nav-number">7</span>
+                <span class="nav-label">Sertifikasyon</span>
+            </a>
+            <a href="/urun-formu" class="nav-item" data-module="urun-formu">
+                <span class="nav-number">8</span>
+                <span class="nav-label">Ürün Formu</span>
+            </a>
+            <a href="/depolama" class="nav-item" data-module="depolama">
+                <span class="nav-number">9</span>
+                <span class="nav-label">Depolama</span>
+            </a>
+            <a href="/lojistik" class="nav-item" data-module="lojistik">
+                <span class="nav-number">10</span>
+                <span class="nav-label">Lojistik</span>
+            </a>
+            <a href="/sezon-takvimi" class="nav-item" data-module="sezon-takvimi">
+                <span class="nav-number">11</span>
+                <span class="nav-label">Takvim</span>
+            </a>
+        </nav>
+    </header>
 
-        <!-- Giriş Parametreleri -->
-        <section class="giris-panel">
-            <h2>📊 Analiz Parametreleri</h2>
+    <div class="module-page-wrapper">
+        <div class="module-page-container">
+            <div class="module-page-header">
+                <h1 class="module-page-title">🏆 Sertifikasyon ve Kalite Yatırımı ROI</h1>
+                <p class="module-page-subtitle">Sertifika maliyetlerini analiz edin ve ROI hesaplayın</p>
+            </div>
+
+            <!-- Giriş Parametreleri -->
+            <section class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">📊 Analiz Parametreleri</h2>
+                    <p class="section-description">Yıllık satış miktarı ve birim fiyatını girin</p>
+                </div>
             <div class="giris-form">
                 <div class="form-group">
                     <label for="yillik-satis">Yıllık Satış Miktarı (Ton)</label>
@@ -40,8 +125,8 @@
             </div>
         </section>
 
-        <!-- KPI Cards -->
-        <section class="kpi-section">
+            <!-- KPI Cards -->
+            <section class="kpi-grid" style="margin-bottom: var(--spacing-lg);">
             <div class="kpi-card highlight">
                 <div class="kpi-icon">🏆</div>
                 <div class="kpi-content">
@@ -72,13 +157,14 @@
             </div>
         </section>
 
-        <!-- Ana İçerik -->
-        <main class="main-content">
-            <!-- Sol: Sertifika Karşılaştırma Tablosu -->
-            <section class="tablo-section">
-                <div class="section-header">
-                    <h2>📋 Sertifika Karşılaştırma Tablosu</h2>
-                </div>
+            <!-- Ana İçerik -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg); margin-bottom: var(--spacing-lg);">
+                <!-- Sol: Sertifika Karşılaştırma Tablosu -->
+                <section class="section-card">
+                    <div class="section-header">
+                        <h2 class="section-title">📋 Sertifika Karşılaştırma Tablosu</h2>
+                        <p class="section-description">Tüm sertifikaların detaylı karşılaştırması</p>
+                    </div>
                 <div class="tablo-container">
                     <table id="sertifika-tablo">
                         <thead>
@@ -102,26 +188,28 @@
                 </div>
             </section>
 
-            <!-- Sağ: Grafikler -->
-            <section class="grafik-section">
-                <!-- ROI Karşılaştırma Bar Chart -->
-                <div class="grafik-card">
-                    <h3>📊 Sertifika Net Kâr Karşılaştırması</h3>
-                    <canvas id="kar-karsilastirma-chart"></canvas>
-                </div>
+                <!-- Sağ: Grafikler -->
+                <section class="section-card">
+                    <!-- ROI Karşılaştırma Bar Chart -->
+                    <div class="chart-card">
+                        <h3 class="chart-title">📊 Sertifika Net Kâr Karşılaştırması</h3>
+                        <canvas id="kar-karsilastirma-chart"></canvas>
+                    </div>
 
-                <!-- Maliyet vs Getiri Bubble Chart -->
-                <div class="grafik-card">
-                    <h3>💹 Maliyet vs Fiyat Primi Analizi</h3>
-                    <canvas id="maliyet-getiri-chart"></canvas>
-                </div>
-            </section>
-        </main>
+                    <!-- Maliyet vs Getiri Bubble Chart -->
+                    <div class="chart-card" style="margin-top: var(--spacing-lg);">
+                        <h3 class="chart-title">💹 Maliyet vs Fiyat Primi Analizi</h3>
+                        <canvas id="maliyet-getiri-chart"></canvas>
+                    </div>
+                </section>
+            </div>
 
-        <!-- ROI Eğrisi Bölümü -->
-        <section class="roi-egrisi-section">
-            <div class="section-header">
-                <h2>📈 Sertifika ROI Eğrisi</h2>
+            <!-- ROI Eğrisi Bölümü -->
+            <section class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">📈 Sertifika ROI Eğrisi</h2>
+                    <p class="section-description">Sertifika bazlı ROI analizi</p>
+                </div>
                 <div class="sertifika-secim">
                     <label>Sertifika Seç:</label>
                     <select id="roi-sertifika-select">
@@ -148,16 +236,38 @@
             </div>
         </section>
 
-        <!-- Karar Özeti -->
-        <section class="karar-ozeti" id="karar-ozeti">
-            <h2>🎯 Karar Özeti</h2>
-            <div class="ozet-icerik" id="karar-ozeti-icerik">
-                <p>Analiz bekleniyor...</p>
-            </div>
-        </section>
+            <!-- Karar Özeti -->
+            <section class="karar-ozeti-section" id="karar-ozeti">
+                <div class="karar-ozeti-header">
+                    <div class="karar-ozeti-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 11l3 3L22 4"/>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                        </svg>
+                    </div>
+                    <h3 class="karar-ozeti-title">Karar Özeti</h3>
+                </div>
+                <div class="karar-ozeti-content" id="karar-ozeti-icerik">
+                    <p>Analiz bekleniyor...</p>
+                </div>
+            </section>
+        </div>
     </div>
 
     <script src="js/sertifikasyon.js?v=1.0.0"></script>
+    <script>
+        // Menüdeki aktif öğeyi vurgula
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.main-nav .nav-item').forEach(item => {
+                if (item.getAttribute('href') === currentPath) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        });
+    </script>
 </body>
 </html>
 

@@ -1,0 +1,432 @@
+/* ============================================
+   Dark Mode Dashboard - Glassmorphism Tasarım
+   Ana Renk: #1E2130 (Koyu Lacivert)
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    /* Dark Theme Renkler */
+    --color-bg-primary: #1E2130;
+    --color-bg-secondary: #252938;
+    --color-bg-card: rgba(37, 41, 56, 0.6);
+    --color-border: rgba(255, 255, 255, 0.1);
+    --color-text-primary: #FFFFFF;
+    --color-text-secondary: #A0AEC0;
+    --color-accent: #ED8936;
+    --color-accent-hover: #DD6B20;
+    
+    /* Glassmorphism */
+    --glass-bg: rgba(37, 41, 56, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    
+    /* Spacing */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+    
+    /* Typography */
+    --font-family: 'Inter', -apple-system, sans-serif;
+    --font-size-xs: 11px;
+    --font-size-sm: 13px;
+    --font-size-base: 14px;
+    --font-size-lg: 16px;
+    --font-size-xl: 18px;
+    --font-size-2xl: 24px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family);
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+/* ============================================
+   Ana Header - Yatay Menü
+   ============================================ */
+
+.main-header {
+    background: var(--color-bg-secondary);
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.header-top {
+    padding: var(--spacing-md) var(--spacing-xl);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.logo-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.logo-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.logo-text h1 {
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin: 0;
+}
+
+.logo-text p {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+.main-nav {
+    display: flex;
+    gap: 0;
+    padding: 0 var(--spacing-xl);
+    overflow-x: auto;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md) var(--spacing-lg);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
+.nav-item:hover {
+    color: var(--color-text-primary);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-item.active {
+    color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
+    background: rgba(237, 137, 54, 0.1);
+}
+
+.nav-number {
+    font-weight: 700;
+}
+
+/* ============================================
+   Dashboard Layout
+   ============================================ */
+
+.dashboard-unified {
+    width: 100%;
+    min-height: calc(100vh - 160px);
+    padding: var(--spacing-md);
+}
+
+/* Ana İçerik Alanı */
+.dashboard-main {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: minmax(350px, auto);
+    gap: var(--spacing-md);
+}
+
+/* Glassmorphism Kartlar */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: var(--spacing-lg);
+    box-shadow: var(--glass-shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.kur-card {
+    grid-column: span 1;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.map-card {
+    grid-column: span 2;
+    grid-row: span 2;
+}
+
+.table-card {
+    grid-column: span 3;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.card-title {
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin: 0;
+}
+
+.detail-link {
+    font-size: var(--font-size-xs);
+    color: var(--color-accent);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 4px 8px;
+    border: 1px solid var(--color-accent);
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.detail-link:hover {
+    background: var(--color-accent);
+    color: var(--color-text-primary);
+}
+
+.card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 250px;
+    position: relative;
+}
+
+/* Canlı Dolar Kuru Kartı */
+.kur-value {
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin: var(--spacing-lg) 0;
+}
+
+.refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.refresh-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--color-accent);
+}
+
+.refresh-btn svg {
+    animation: none;
+}
+
+.refresh-btn.loading svg {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Grafik Container'ları */
+.card-body canvas {
+    max-height: 100%;
+    flex: 1;
+    min-height: 250px;
+    width: 100% !important;
+    height: auto !important;
+}
+
+/* Harita Container */
+#pazar-harita-map {
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* Tablo Stilleri */
+.table-container {
+    overflow-x: auto;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+}
+
+.data-table thead {
+    position: sticky;
+    top: 0;
+    background: var(--color-bg-secondary);
+    z-index: 10;
+}
+
+.data-table th {
+    padding: var(--spacing-sm) var(--spacing-md);
+    text-align: left;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--color-border);
+}
+
+.data-table td {
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-primary);
+}
+
+.data-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* Durum Badge'leri */
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-badge.aktif {
+    background: rgba(72, 187, 120, 0.2);
+    color: #48bb78;
+    border: 1px solid #48bb78;
+}
+
+.status-badge.potansiyel {
+    background: rgba(237, 137, 54, 0.2);
+    color: #ed8936;
+    border: 1px solid #ed8936;
+}
+
+/* Yöntem Badge'leri */
+.method-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+}
+
+.method-badge.deniz {
+    background: rgba(0, 150, 255, 0.2);
+    color: #0096ff;
+    border: 1px solid #0096ff;
+}
+
+.method-badge.hava {
+    background: rgba(255, 150, 0, 0.2);
+    color: #ff9600;
+    border: 1px solid #ff9600;
+}
+
+.method-badge.kara {
+    background: rgba(0, 200, 100, 0.2);
+    color: #00c864;
+    border: 1px solid #00c864;
+}
+
+/* Risk Skoru */
+.risk-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.risk-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.risk-dot.low {
+    background: #48bb78;
+}
+
+.risk-dot.medium {
+    background: #ed8936;
+}
+
+.risk-dot.high {
+    background: #ef4444;
+}
+
+/* Responsive */
+@media (max-width: 1600px) {
+    .dashboard-main {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .map-card {
+        grid-column: span 2;
+    }
+    
+    .table-card {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 1200px) {
+    .dashboard-main {
+        grid-template-columns: 1fr;
+    }
+    
+    .map-card,
+    .table-card {
+        grid-column: span 1;
+    }
+    
+    .filter-panel {
+        width: 200px;
+    }
+}

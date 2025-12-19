@@ -56,6 +56,12 @@ router.get('/kur/canli', controllers.canliKurGetirController);
 // Kur simülasyonu çalıştır
 router.post('/kur/simulasyon', controllers.kurSimulasyonController);
 
+// Canlı dolar kuru getir
+router.get('/kur/canli', controllers.canliKurGetirController);
+
+// Kur Riski Dashboard (Ana Sayfa için)
+router.get('/kur-riski/dashboard', controllers.kurRiskiDashboardController);
+
 // ============================================
 // FİYATLANDIRMA STRATEJİSİ MODÜLÜ
 // ============================================

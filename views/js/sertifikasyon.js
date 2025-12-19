@@ -71,9 +71,23 @@ async function analiziGuncelle() {
     
     try {
         const response = await fetch(`/api/sertifika/karsilastirma?yillikSatisTon=${yillikSatis}&birimFiyatUSD=${birimFiyat}`);
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('API hatası:', response.status, errorText);
+            alert(`API hatası: ${response.status} - ${errorText}`);
+            return;
+        }
+        
         const result = await response.json();
         
-        if (result.success && result.data) {
+        if (!result.success) {
+            console.error('API başarısız:', result.message || result.error);
+            alert(`Hata: ${result.message || result.error || 'Bilinmeyen hata'}`);
+            return;
+        }
+        
+        if (result.data) {
             karsilastirmaData = result.data;
             
             // KPI'ları güncelle
@@ -90,12 +104,18 @@ async function analiziGuncelle() {
             kararOzetiOlustur(result.data);
             
             // Güncelleme zamanı
-            document.getElementById('update-time').textContent = 
-                'Son güncelleme: ' + new Date().toLocaleTimeString('tr-TR');
+            const updateTimeEl = document.getElementById('update-time');
+            if (updateTimeEl) {
+                updateTimeEl.textContent = 
+                    'Son güncelleme: ' + new Date().toLocaleTimeString('tr-TR');
+            }
+        } else {
+            console.error('Veri bulunamadı:', result);
+            alert('Analiz verisi alınamadı');
         }
     } catch (error) {
         console.error('Analiz hatası:', error);
-        alert('Analiz yapılırken hata oluştu');
+        alert(`Analiz yapılırken hata oluştu: ${error.message}`);
     }
     
     // ROI eğrisini de güncelle

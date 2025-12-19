@@ -158,6 +158,104 @@ async function kurSimulasyonController(req, res) {
 }
 
 /**
+ * Kur Riski - Dashboard Özet Verileri (Ana Sayfa için)
+ */
+async function kurRiskiDashboardController(req, res) {
+  try {
+    // Son 12 ayın aylık ortalamaları
+    const [aylikKur] = await pool.execute(`
+      SELECT 
+        DATE_FORMAT(Tarih, '%Y-%m') as Ay,
+        AVG(DolarKuru) as OrtalamaKur,
+        MIN(DolarKuru) as MinKur,
+        MAX(DolarKuru) as MaxKur
+      FROM kur_tarihsel
+      WHERE Tarih >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
+      GROUP BY DATE_FORMAT(Tarih, '%Y-%m')
+      ORDER BY Ay ASC
+    `);
+
+    // Son 30 günün günlük verileri
+    const [gunlukKur] = await pool.execute(`
+      SELECT DolarKuru, Tarih
+      FROM kur_tarihsel
+      WHERE Tarih >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+      ORDER BY Tarih ASC
+    `);
+
+    // İstatistikler
+    const [stats] = await pool.execute(`
+      SELECT 
+        AVG(DolarKuru) as Ortalama,
+        MIN(DolarKuru) as Minimum,
+        MAX(DolarKuru) as Maksimum,
+        STDDEV(DolarKuru) as StandartSapma
+      FROM kur_tarihsel
+      WHERE Tarih >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
+    `);
+
+    // Aylık değişim
+    const [degisim] = await pool.execute(`
+      SELECT 
+        (SELECT AVG(DolarKuru) FROM kur_tarihsel 
+         WHERE DATE_FORMAT(Tarih, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')) as BuAy,
+        (SELECT AVG(DolarKuru) FROM kur_tarihsel 
+         WHERE DATE_FORMAT(Tarih, '%Y-%m') = DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m')) as GecenAy
+    `);
+
+    const buAy = parseFloat(degisim[0]?.BuAy) || 0;
+    const gecenAy = parseFloat(degisim[0]?.GecenAy) || 0;
+    const degisimYuzde = gecenAy > 0 ? ((buAy - gecenAy) / gecenAy) * 100 : 0;
+
+    // Mevcut kur
+    const [mevcutKur] = await pool.execute(`
+      SELECT DolarKuru, Tarih
+      FROM kur_tarihsel
+      ORDER BY Tarih DESC
+      LIMIT 1
+    `);
+
+    res.json({
+      success: true,
+      data: {
+        aylik: aylikKur.map(v => ({
+          ay: v.Ay,
+          ortalama: parseFloat(v.OrtalamaKur).toFixed(2),
+          min: parseFloat(v.MinKur).toFixed(2),
+          max: parseFloat(v.MaxKur).toFixed(2)
+        })),
+        gunluk: gunlukKur.map(v => ({
+          tarih: v.Tarih.toISOString().split('T')[0],
+          kur: parseFloat(v.DolarKuru).toFixed(2)
+        })),
+        kpi: {
+          ortalama: parseFloat(stats[0]?.Ortalama || 0).toFixed(2),
+          min: parseFloat(stats[0]?.Minimum || 0).toFixed(2),
+          max: parseFloat(stats[0]?.Maksimum || 0).toFixed(2),
+          standartSapma: parseFloat(stats[0]?.StandartSapma || 0).toFixed(2)
+        },
+        degisim: {
+          yuzde: parseFloat(degisimYuzde).toFixed(2),
+          buAy: parseFloat(buAy).toFixed(2),
+          gecenAy: parseFloat(gecenAy).toFixed(2)
+        },
+        mevcutKur: {
+          deger: parseFloat(mevcutKur[0]?.DolarKuru || 0).toFixed(2),
+          tarih: mevcutKur[0]?.Tarih
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Kur Riski Dashboard hatası:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Veri alınamadı',
+      error: error.message
+    });
+  }
+}
+
+/**
  * Alternatif API'den canlı dolar kurunu çek (exchangerate-api.com)
  * @returns {Promise<{kur: number, tarih: Date}|null>}
  */
@@ -2416,7 +2514,7 @@ async function sertifikaKarsilastirmaController(req, res) {
     const { yillikSatisTon, birimFiyatUSD } = req.query;
     
     const satisTon = parseFloat(yillikSatisTon) || 500; // default 500 ton
-    const birimFiyat = parseFloat(birimFiyatUSD) || 2.0; // default 2 USD/kg
+    const birimFiyat = parseFloat(birimFiyatUSD) || 2000; // default 2000 USD/ton
     
     // Tüm sertifikaları al
     const [sertifikalar] = await pool.execute(
@@ -2494,7 +2592,7 @@ async function sertifikaROIEgrisiController(req, res) {
       });
     }
     
-    const birimFiyat = parseFloat(birimFiyatUSD) || 2.0;
+    const birimFiyat = parseFloat(birimFiyatUSD) || 2000; // default 2000 USD/ton
     
     // Sertifika bilgilerini al
     const [sertifika] = await pool.execute(
@@ -3298,19 +3396,25 @@ async function lojistikAnalizController(req, res) {
 
 /**
  * Lojistik Karşılaştırma Controller
- * Tüm ülkeler için özet karşılaştırma
+ * Tek ülke veya tüm ülkeler için karşılaştırma
  */
 async function lojistikKarsilastirmaController(req, res) {
   try {
-    const { miktar } = req.query;
+    const { ulkeId, miktar } = req.query;
     const miktarKg = (parseFloat(miktar) || 10) * 1000;
     
     const sabitMaliyetler = { 'DENIZ': 1800, 'HAVA': 400, 'KARA': 900 };
     const fireOranlari = { 'DENIZ': 0.035, 'HAVA': 0.005, 'KARA': 0.015 };
     
+    // Eğer ulkeId varsa, sadece o ülke için
+    let whereClause = '';
+    if (ulkeId) {
+      whereClause = 'WHERE u.UlkeID = ?';
+    }
+    
     // Her ülke için en iyi seçeneği bul (Türkiye dahil)
     // Türkiye = Aktif Pazar, Diğerleri = Potansiyel
-    const [veriler] = await pool.execute(`
+    const query = `
       SELECT 
         u.UlkeID,
         u.UlkeAdi,
@@ -3318,16 +3422,29 @@ async function lojistikKarsilastirmaController(req, res) {
         lm.BirimMaliyet_USD,
         lm.Sure_Gun,
         ls.SirketAdi,
-        uet.RiskSkoru
+        COALESCE(uet.RiskSkoru, 
+          (SELECT RiskSkoru FROM ulke_ekonomi_tarihsel WHERE UlkeID = u.UlkeID ORDER BY Yil DESC LIMIT 1),
+          5.0) as RiskSkoru
       FROM ulkeler u
       INNER JOIN lojistik_maliyetleri lm ON u.UlkeID = lm.UlkeID
       INNER JOIN lojistik_sirketleri ls ON lm.SirketID = ls.SirketID
       LEFT JOIN ulke_ekonomi_tarihsel uet ON u.UlkeID = uet.UlkeID AND uet.Yil = 2025
+      ${whereClause}
       ORDER BY 
         CASE WHEN u.UlkeAdi = 'Türkiye' THEN 0 ELSE 1 END,
         u.UlkeAdi, 
         lm.BirimMaliyet_USD
-    `);
+    `;
+    
+    const params = ulkeId ? [ulkeId] : [];
+    const [veriler] = await pool.execute(query, params);
+    
+    if (veriler.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Lojistik verisi bulunamadı'
+      });
+    }
     
     // Ülke bazında grupla ve en iyi seçeneği bul
     const ulkeGruplari = {};
@@ -3338,7 +3455,8 @@ async function lojistikKarsilastirmaController(req, res) {
       const fireOrani = fireOranlari[tasimaTuru] || 0.035;
       
       const birimMaliyet = parseFloat(item.BirimMaliyet_USD) || 0;
-      const toplamMaliyet = sabitMaliyet + (birimMaliyet * miktarKg);
+      const degiskenMaliyet = birimMaliyet * miktarKg;
+      const toplamMaliyet = sabitMaliyet + degiskenMaliyet;
       const netMiktarKg = miktarKg * (1 - fireOrani);
       const birimNetMaliyet = toplamMaliyet / netMiktarKg;
       
@@ -3350,7 +3468,7 @@ async function lojistikKarsilastirmaController(req, res) {
         sureGun: item.Sure_Gun || 0,
         toplamMaliyetUSD: parseFloat(toplamMaliyet.toFixed(2)),
         birimNetMaliyetUSD: parseFloat(birimNetMaliyet.toFixed(4)),
-        riskSkoru: parseFloat(item.RiskSkoru) || 3.0
+        riskSkoru: parseFloat(item.RiskSkoru) || 5.0
       };
       
       if (!ulkeGruplari[ulkeId] || ulkeGruplari[ulkeId].birimNetMaliyetUSD > secenek.birimNetMaliyetUSD) {
@@ -3358,7 +3476,37 @@ async function lojistikKarsilastirmaController(req, res) {
       }
     });
     
-    const ozet = Object.values(ulkeGruplari).sort((a, b) => a.birimNetMaliyetUSD - b.birimNetMaliyetUSD);
+    // Eğer tek ülke isteniyorsa, enIyiSecenek döndür
+    if (ulkeId) {
+      const enIyi = ulkeGruplari[parseInt(ulkeId)];
+      if (!enIyi) {
+        return res.status(404).json({
+          success: false,
+          message: 'Bu ülke için lojistik verisi bulunamadı'
+        });
+      }
+      
+      return res.json({
+        success: true,
+        data: {
+          enIyiSecenek: {
+            ulkeId: enIyi.ulkeId,
+            ulkeAdi: enIyi.ulkeAdi,
+            tasimaTuru: enIyi.tasimaTuru,
+            sirketAdi: enIyi.sirketAdi,
+            sureGun: enIyi.sureGun,
+            toplamMaliyetUSD: enIyi.toplamMaliyetUSD,
+            riskSkoru: enIyi.riskSkoru
+          },
+          sevkiyatMiktariTon: parseFloat(miktar) || 10
+        }
+      });
+    }
+    
+    // Tüm ülkeler için özet
+    const ozet = Object.values(ulkeGruplari).sort((a, b) => 
+      a.ulkeAdi === 'Türkiye' ? -1 : (b.ulkeAdi === 'Türkiye' ? 1 : a.birimNetMaliyetUSD - b.birimNetMaliyetUSD)
+    );
     
     res.json({
       success: true,
@@ -3909,6 +4057,7 @@ async function sezonTakvimiOptimizasyonController(req, res) {
 module.exports = {
   kurSimulasyonController,
   canliKurGetirController,
+  kurRiskiDashboardController,
   fiyatOptimizasyonController,
   talepYogunlukHaritasiController,
   vergiTipleriController,
@@ -3953,6 +4102,8 @@ module.exports = {
   sezonTakvimiKPIController,
   sezonTakvimiAylikController,
   sezonTakvimiPazarBazliController,
-  sezonTakvimiOptimizasyonController
+  sezonTakvimiOptimizasyonController,
+  // Dashboard Endpoints (Ana Sayfa için)
+  kurRiskiDashboardController
 };
 

@@ -4,98 +4,158 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kur Riski Yönetimi - Karar Destek Sistemi</title>
-    <link rel="stylesheet" href="css/style.css?v=3.0.0">
-    <link rel="stylesheet" href="css/kur-riski.css?v=3.0.0">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/powerbi-theme.css">
+    <link rel="stylesheet" href="css/module-common.css">
+    <link rel="stylesheet" href="css/kur-riski.css?v=7.0.0">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
-    <div class="kur-wrapper">
-        <nav class="kur-nav">
-            <a href="/" class="nav-back">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M19 12H5M12 19l-7-7 7-7"/>
-                </svg>
-                <span>Ana Sayfa</span>
+    <!-- Ortak Header -->
+    <header class="main-header">
+        <div class="header-top">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Güneş ışınları (arka plan) -->
+                        <g opacity="0.3">
+                            <line x1="50" y1="10" x2="50" y2="5" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="45" y2="8" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="55" y2="8" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="42" y2="12" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="58" y2="12" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="40" y2="15" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="60" y2="15" stroke="#2d5016" stroke-width="2"/>
+                        </g>
+                        <!-- Merkezi gövde -->
+                        <rect x="48" y="30" width="4" height="50" fill="#2d5016" rx="2"/>
+                        <!-- Alt büyük yapraklar (kalp şeklinde) -->
+                        <path d="M 50 60 Q 35 50 30 65 Q 30 75 50 85 Q 70 75 70 65 Q 70 50 50 60" fill="#2d5016"/>
+                        <!-- Üst küçük yapraklar -->
+                        <ellipse cx="50" cy="35" rx="8" ry="12" fill="#2d5016"/>
+                        <ellipse cx="50" cy="25" rx="6" ry="10" fill="#2d5016"/>
+                        <ellipse cx="50" cy="18" rx="5" ry="8" fill="#2d5016"/>
+                        <!-- Turuncu nokta (en üst) -->
+                        <circle cx="50" cy="12" r="4" fill="#f4a261"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>IŞIKLILAR</h1>
+                    <p>Karar Destek Sistemi</p>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="main-nav">
+            <a href="/" class="nav-item" data-module="dashboard">
+                <span class="nav-number">📊</span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="/kur-riski" class="nav-item active" data-module="kur-riski">
+                <span class="nav-number">1</span>
+                <span class="nav-label">Kur Riski</span>
+            </a>
+            <a href="/vergi-optimizasyon" class="nav-item" data-module="vergi-optimizasyon">
+                <span class="nav-number">2</span>
+                <span class="nav-label">Vergi</span>
+            </a>
+            <a href="/pazar-onceliklendirme" class="nav-item" data-module="pazar-onceliklendirme">
+                <span class="nav-number">3</span>
+                <span class="nav-label">Pazar</span>
+            </a>
+            <a href="/sozlesme-finansman" class="nav-item" data-module="sozlesme-finansman">
+                <span class="nav-number">4</span>
+                <span class="nav-label">Sözleşme</span>
+            </a>
+            <a href="/fiyatlandirma" class="nav-item" data-module="fiyatlandirma">
+                <span class="nav-number">5</span>
+                <span class="nav-label">Fiyatlandırma</span>
+            </a>
+            <a href="/uretim-kapasite" class="nav-item" data-module="uretim-kapasite">
+                <span class="nav-number">6</span>
+                <span class="nav-label">Üretim</span>
+            </a>
+            <a href="/sertifikasyon" class="nav-item" data-module="sertifikasyon">
+                <span class="nav-number">7</span>
+                <span class="nav-label">Sertifikasyon</span>
+            </a>
+            <a href="/urun-formu" class="nav-item" data-module="urun-formu">
+                <span class="nav-number">8</span>
+                <span class="nav-label">Ürün Formu</span>
+            </a>
+            <a href="/depolama" class="nav-item" data-module="depolama">
+                <span class="nav-number">9</span>
+                <span class="nav-label">Depolama</span>
+            </a>
+            <a href="/lojistik" class="nav-item" data-module="lojistik">
+                <span class="nav-number">10</span>
+                <span class="nav-label">Lojistik</span>
+            </a>
+            <a href="/sezon-takvimi" class="nav-item" data-module="sezon-takvimi">
+                <span class="nav-number">11</span>
+                <span class="nav-label">Takvim</span>
             </a>
         </nav>
+    </header>
 
-        <div class="kur-container">
-            <header class="kur-page-header">
-                <div class="header-content">
-                    <h1 class="page-title">Kur Riski Yönetimi</h1>
-                    <p class="page-subtitle">Dolar kuru değişimlerinin maliyet ve karlılık üzerindeki etkisini gerçek zamanlı analiz edin</p>
+    <div class="module-page-wrapper">
+        <div class="module-page-container">
+            <div class="module-page-header">
+                <h1 class="module-page-title">💱 Kur Riski Yönetimi</h1>
+                <p class="module-page-subtitle">Dolar kuru değişimlerinin maliyet ve karlılık üzerindeki etkisini gerçek zamanlı analiz edin</p>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">Canlı Dolar Kuru</h2>
+                    <p class="section-description">Güncel piyasa kurunu takip edin ve simülasyonlarınız için referans alın</p>
                 </div>
-            </header>
-
-            <div class="canli-kur-section">
-                <div class="kur-card">
-                    <div class="kur-card-header">
-                        <div class="kur-label">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"/>
-                                <polyline points="12 6 12 12 16 14"/>
-                            </svg>
-                            <span>Canlı Dolar Kuru</span>
-                        </div>
-                        <button class="btn-refresh" onclick="canliKuruYenile()" id="btn-refresh">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="23 4 23 10 17 10"/>
-                                <polyline points="1 20 1 14 7 14"/>
-                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-                            </svg>
-                            <span>Yenile</span>
-                        </button>
-                    </div>
-                    <div class="kur-value-container">
-                        <div class="kur-value" id="canli-kur">—</div>
-                        <div class="kur-meta" id="kur-tarih">Yükleniyor...</div>
-                    </div>
+                <div class="live-currency-content">
+                    <div class="currency-value" id="canli-kur">—</div>
+                    <div class="currency-meta" id="kur-tarih">Yükleniyor...</div>
+                    <button class="btn-secondary" onclick="canliKuruYenile()" id="btn-refresh">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"/>
+                            <polyline points="1 20 1 14 7 14"/>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                        </svg>
+                        <span>Yenile</span>
+                    </button>
                 </div>
             </div>
 
-            <section class="simulasyon-section">
+            <section class="section-card">
                 <div class="section-header">
                     <h2 class="section-title">Senaryo Analizi</h2>
                     <p class="section-description">
                         Farklı kur senaryolarının maliyet ve karlılık üzerindeki etkisini simüle edin
                     </p>
                 </div>
-
-                <div class="simulasyon-card">
                     <div id="error-container"></div>
                     
                     <div class="form-grid">
                         <div class="form-field">
-                            <label for="hedef-kur" class="field-label">
-                                <span class="label-text">Gelecek Kur Tahmini</span>
-                                <span class="label-unit">TL</span>
+                            <label for="hedef-kur" class="form-label">
+                                Gelecek Kur Tahmini (TL)
                             </label>
-                            <div class="input-wrapper">
-                                <input 
-                                    type="number" 
-                                    id="hedef-kur" 
-                                    class="form-input"
-                                    placeholder="Örn: 68.00" 
-                                    step="0.01"
-                                    min="1"
-                                >
-                            </div>
+                            <input 
+                                type="number" 
+                                id="hedef-kur" 
+                                class="form-input"
+                                placeholder="Örn: 68.00" 
+                                step="0.01"
+                                min="1"
+                            >
                             <p class="field-hint">Örnek: 6 ay sonra dolar kuru 68 TL olsa, maliyetlerimiz ne kadar etkilenir?</p>
                         </div>
                         
                         <div class="form-field">
-                            <label for="hacim" class="field-label">
-                                <span class="label-text">Tahmini Üretim Hacmi</span>
-                                <span class="label-unit">Ton</span>
+                            <label for="hacim" class="form-label">
+                                Tahmini Üretim Hacmi (Ton)
                             </label>
-                            <div class="input-wrapper">
-                                <input 
-                                    type="number" 
-                                    id="hacim" 
-                                    class="form-input"
+                            <input 
+                                type="number" 
+                                id="hacim" 
+                                class="form-input"
                                     placeholder="100" 
                                     step="1"
                                     min="1"
@@ -116,12 +176,12 @@
             </section>
 
             <div id="sonuc-container" class="results-section" style="display: none;">
-                <div class="results-grid" id="sonuc-kartlari"></div>
+                <div class="kpi-grid" id="sonuc-kartlari"></div>
                 
                 <div class="chart-card">
-                    <div class="chart-header">
-                        <h3 class="chart-title">Maliyet Etkisi Analizi</h3>
-                        <p class="chart-subtitle">Kur değişiminin toplam maliyet üzerindeki etkisi</p>
+                    <div class="section-header">
+                        <h3 class="section-title">Maliyet Etkisi Analizi</h3>
+                        <p class="section-description">Kur değişiminin toplam maliyet üzerindeki etkisi</p>
                     </div>
                     <div class="chart-wrapper">
                         <canvas id="maliyet-grafik"></canvas>
@@ -145,14 +205,26 @@
                 </div>
             </div>
 
-            <div id="loading-container" class="loading-overlay" style="display: none;">
-                <div class="loading-spinner"></div>
-                <p class="loading-text">Simülasyon çalıştırılıyor...</p>
+            <div id="loading-container" class="module-loading" style="display: none;">
+                <div class="module-spinner"></div>
+                <p>Simülasyon çalıştırılıyor...</p>
             </div>
+        </div>
         </div>
     </div>
 
     <script src="js/kur-riski.js?v=3.0.0"></script>
+    <script>
+        // Aktif nav item'ı işaretle
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.nav-item').forEach(item => {
+                if (item.getAttribute('href') === currentPath) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    </script>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">

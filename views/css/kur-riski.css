@@ -3,9 +3,22 @@
    Modern, Profesyonel ve Estetik
    ============================================ */
 
+/* Body ve wrapper arka planını garanti altına al */
+html,
+body {
+    background: #2d3748 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--color-white) !important;
+}
+
+.module-page-container {
+    background: transparent !important;
+}
+
 .kur-wrapper {
     min-height: 100vh;
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    background: #f5f5f5;  /* Gri arka plan */
     padding-bottom: 60px;
 }
 
@@ -27,7 +40,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: #4a5568;
+    color: var(--color-dark-secondary);
     text-decoration: none;
     font-weight: 500;
     font-size: 14px;
@@ -37,8 +50,8 @@
 }
 
 .nav-back:hover {
-    background: rgba(102, 126, 234, 0.1);
-    color: #667eea;
+    background: rgba(237, 137, 54, 0.1);
+    color: var(--color-accent);
     transform: translateX(-4px);
 }
 
@@ -79,7 +92,7 @@
     font-family: 'Playfair Display', serif;
     font-size: 48px;
     font-weight: 700;
-    color: #1a202c;
+    color: var(--color-dark);
     margin: 0 0 16px 0;
     letter-spacing: -0.5px;
     line-height: 1.2;
@@ -89,7 +102,7 @@
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 18px;
     font-weight: 400;
-    color: #718096;
+    color: var(--color-dark-secondary);
     margin: 0;
     line-height: 1.6;
 }
@@ -104,16 +117,17 @@
 
 .kur-card {
     background: #ffffff;
-    border-radius: 20px;
-    padding: 32px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    transition: all 0.3s ease;
+    border-radius: 6px;
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-soft);
+    border: var(--border-soft);  /* Keskin çizgi */
+    transition: all 0.2s ease;
 }
 
 .kur-card:hover {
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
-    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+    border-color: var(--color-accent);  /* Turuncu vurgu */
+    transform: translateY(-1px);
 }
 
 .kur-card-header {
@@ -122,14 +136,14 @@
     align-items: center;
     margin-bottom: 24px;
     padding-bottom: 20px;
-    border-bottom: 2px solid #f7fafc;
+    border-bottom: var(--border-soft);
 }
 
 .kur-label {
     display: flex;
     align-items: center;
     gap: 12px;
-    color: #4a5568;
+    color: var(--color-dark-secondary);
     font-weight: 600;
     font-size: 14px;
     text-transform: uppercase;
@@ -137,30 +151,30 @@
 }
 
 .kur-label svg {
-    color: #667eea;
+    color: var(--color-accent);  /* Turuncu vurgu */
 }
 
 .btn-refresh {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: #f7fafc;
-    border: 1px solid #e2e8f0;
-    color: #4a5568;
-    padding: 10px 20px;
-    border-radius: 10px;
-    font-weight: 500;
-    font-size: 14px;
+    background: var(--color-white);
+    border: var(--border-net);
+    color: var(--color-dark);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: var(--font-size-sm);
     cursor: pointer;
-    transition: all 0.3s ease;
-    font-family: 'Source Sans Pro', sans-serif;
+    transition: all 0.2s ease;
 }
 
 .btn-refresh:hover {
-    background: #667eea;
+    background: var(--color-accent);  /* Turuncu vurgu */
     color: white;
-    border-color: #667eea;
-    transform: scale(1.05);
+    border-color: var(--color-accent);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(237, 137, 54, 0.2);
 }
 
 .btn-refresh:active {
@@ -175,25 +189,62 @@
     transform: rotate(180deg);
 }
 
-.kur-value-container {
-    text-align: center;
+.live-currency-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-lg) 0;
 }
 
-.kur-value {
-    font-family: 'Playfair Display', serif;
-    font-size: 64px;
+.currency-value {
+    font-size: 48px;
     font-weight: 700;
-    color: #1a202c;
-    margin: 16px 0;
-    line-height: 1;
-    letter-spacing: -1px;
+    color: var(--color-dark);
+    margin-bottom: var(--spacing-sm);
 }
 
-.kur-meta {
-    font-family: 'Source Sans Pro', sans-serif;
-    font-size: 14px;
-    color: #718096;
-    margin-top: 12px;
+.currency-meta {
+    font-size: var(--font-size-base);
+    color: var(--color-dark-secondary);
+    margin-bottom: var(--spacing-lg);
+}
+
+.btn-secondary {
+    background-color: var(--color-white);
+    color: var(--color-dark-secondary);
+    padding: 10px 18px;
+    border: var(--border-net);
+    border-radius: 4px;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-secondary:hover {
+    background-color: var(--color-accent);
+    color: var(--color-white);
+    border-color: var(--color-accent);
+    transform: translateY(-1px);
+}
+
+.btn-secondary svg {
+    transition: transform 0.2s ease;
+}
+
+.btn-secondary:hover svg {
+    transform: rotate(180deg);
+}
+
+.field-hint {
+    font-size: var(--font-size-sm);
+    color: var(--color-dark-secondary);
+    margin-top: var(--spacing-sm);
+    line-height: 1.5;
 }
 
 /* ============================================
@@ -212,24 +263,24 @@
     font-family: 'Playfair Display', serif;
     font-size: 32px;
     font-weight: 600;
-    color: #1a202c;
+    color: var(--color-dark);
     margin: 0 0 8px 0;
 }
 
 .section-description {
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 16px;
-    color: #718096;
+    color: var(--color-dark-secondary);
     margin: 0;
     line-height: 1.6;
 }
 
 .simulasyon-card {
     background: #ffffff;
-    border-radius: 20px;
-    padding: 40px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 6px;
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-soft);
+    border: var(--border-soft);  /* Keskin çizgi */
 }
 
 .form-grid {
@@ -247,14 +298,17 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-dark);
 }
 
 .label-text {
     font-family: 'Source Sans Pro', sans-serif;
     font-weight: 600;
     font-size: 14px;
-    color: #2d3748;
+    color: var(--color-dark);
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -262,8 +316,8 @@
 .label-unit {
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 12px;
-    color: #a0aec0;
-    background: #f7fafc;
+    color: var(--color-dark-secondary);
+    background: var(--color-bg);
     padding: 4px 10px;
     border-radius: 6px;
 }
@@ -274,30 +328,30 @@
 
 .form-input {
     width: 100%;
-    padding: 16px 20px;
-    border: 2px solid #e2e8f0;
-    border-radius: 12px;
-    font-size: 16px;
-    font-family: 'Source Sans Pro', sans-serif;
-    color: #1a202c;
-    background: #ffffff;
-    transition: all 0.3s ease;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: var(--border-net);  /* Keskin çizgi */
+    border-radius: 6px;
+    font-size: var(--font-size-base);
+    font-family: var(--font-primary);
+    color: var(--color-dark);
+    background: var(--color-white);
+    transition: all 0.2s ease;
 }
 
 .form-input:focus {
     outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    border-color: var(--color-accent);  /* Turuncu vurgu */
+    box-shadow: 0 0 0 3px rgba(237, 137, 54, 0.15);
 }
 
 .form-input::placeholder {
-    color: #cbd5e0;
+    color: var(--color-dark-secondary);
 }
 
 .field-hint {
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 13px;
-    color: #a0aec0;
+    color: var(--color-dark-secondary);
     margin-top: 8px;
     line-height: 1.5;
 }
@@ -308,22 +362,22 @@
     align-items: center;
     justify-content: center;
     gap: 12px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--color-accent);  /* Turuncu vurgu */
     color: white;
     border: none;
-    padding: 18px 32px;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: 600;
-    font-family: 'Source Sans Pro', sans-serif;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border-radius: 6px;
+    font-size: var(--font-size-base);
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(237, 137, 54, 0.3);
 }
 
 .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    background: var(--color-accent-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(237, 137, 54, 0.4);
 }
 
 .btn-primary:active {
@@ -361,11 +415,11 @@
 
 .result-card {
     background: #ffffff;
-    border-radius: 16px;
-    padding: 28px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    transition: all 0.3s ease;
+    border-radius: 6px;
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-soft);
+    border: var(--border-soft);  /* Keskin çizgi */
+    transition: all 0.2s ease;
     position: relative;
     overflow: hidden;
 }
@@ -377,33 +431,28 @@
     left: 0;
     width: 4px;
     height: 100%;
-    background: #667eea;
-    transition: width 0.3s ease;
+    background: var(--color-accent);  /* Turuncu vurgu */
 }
 
 .result-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-}
-
-.result-card:hover::before {
-    width: 100%;
-    opacity: 0.05;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+    border-color: var(--color-accent);
 }
 
 .result-card.artis::before {
-    background: #e53e3e;
+    background: var(--color-accent);  /* Turuncu - artış */
 }
 
 .result-card.azalis::before {
-    background: #38a169;
+    background: var(--color-primary);  /* Yeşil - azalış (sadece bu durumda) */
 }
 
 .result-label {
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 12px;
     font-weight: 600;
-    color: #718096;
+    color: var(--color-dark-secondary);
     text-transform: uppercase;
     letter-spacing: 1px;
     margin-bottom: 12px;
@@ -413,7 +462,7 @@
     font-family: 'Playfair Display', serif;
     font-size: 36px;
     font-weight: 700;
-    color: #1a202c;
+    color: var(--color-dark);
     margin: 8px 0;
     line-height: 1.2;
 }
@@ -421,7 +470,7 @@
 .result-meta {
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 13px;
-    color: #a0aec0;
+    color: var(--color-dark-secondary);
     margin-top: 8px;
 }
 
@@ -431,30 +480,30 @@
 
 .chart-card {
     background: #ffffff;
-    border-radius: 20px;
-    padding: 40px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 6px;
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-soft);
+    border: var(--border-soft);  /* Keskin çizgi */
 }
 
 .chart-header {
-    margin-bottom: 32px;
-    padding-bottom: 20px;
-    border-bottom: 2px solid #f7fafc;
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-md);
+    border-bottom: var(--border-soft);  /* Keskin çizgi */
 }
 
 .chart-title {
     font-family: 'Playfair Display', serif;
     font-size: 28px;
     font-weight: 600;
-    color: #1a202c;
+    color: var(--color-dark);
     margin: 0 0 8px 0;
 }
 
 .chart-subtitle {
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 14px;
-    color: #718096;
+    color: var(--color-dark-secondary);
     margin: 0;
 }
 
@@ -477,7 +526,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(255, 255, 255, 0.95);
+    background: rgba(245, 245, 245, 0.95);
     backdrop-filter: blur(10px);
     display: flex;
     flex-direction: column;
@@ -490,7 +539,7 @@
     width: 50px;
     height: 50px;
     border: 4px solid #e2e8f0;
-    border-top-color: #667eea;
+    border-top-color: var(--color-accent);  /* Turuncu vurgu */
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
     margin-bottom: 20px;
@@ -503,22 +552,23 @@
 .loading-text {
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 16px;
-    color: #4a5568;
+    color: var(--color-dark-secondary);
     font-weight: 500;
 }
 
 .error-message {
-    background: #fff5f5;
-    border: 1px solid #fc8181;
-    color: #c53030;
-    padding: 16px 20px;
-    border-radius: 12px;
-    margin-bottom: 24px;
-    font-family: 'Source Sans Pro', sans-serif;
-    font-size: 14px;
+    background: rgba(237, 137, 54, 0.1);
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent-dark);
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-radius: 6px;
+    margin-bottom: var(--spacing-lg);
+    font-family: var(--font-primary);
+    font-size: var(--font-size-sm);
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--spacing-sm);
+    font-weight: 600;
 }
 
 .error-message::before {
@@ -531,12 +581,12 @@
    ============================================ */
 
 .karar-ozeti-section {
-    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-    border-radius: 20px;
-    padding: 32px;
-    margin-top: 32px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(102, 126, 234, 0.2);
+    background: var(--color-white);
+    border-radius: 6px;
+    padding: var(--spacing-lg);
+    margin-top: var(--spacing-xl);
+    box-shadow: var(--shadow-medium);
+    border: var(--border-accent);  /* Turuncu keskin çizgi */
     position: relative;
     overflow: hidden;
 }
@@ -548,7 +598,7 @@
     left: 0;
     width: 100%;
     height: 4px;
-    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    background: var(--color-accent);  /* Turuncu vurgu */
 }
 
 .karar-ozeti-header {
@@ -557,14 +607,14 @@
     gap: 16px;
     margin-bottom: 24px;
     padding-bottom: 20px;
-    border-bottom: 2px solid #f1f5f9;
+    border-bottom: var(--border-soft);
 }
 
 .karar-ozeti-icon {
     width: 48px;
     height: 48px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 12px;
+    background: var(--color-accent);  /* Turuncu vurgu */
+    border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -575,14 +625,14 @@
     font-family: 'Playfair Display', serif;
     font-size: 24px;
     font-weight: 600;
-    color: #1a202c;
+    color: var(--color-dark);
     margin: 0;
 }
 
 .karar-ozeti-content {
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 15px;
-    color: #4a5568;
+    color: var(--color-dark-secondary);
     line-height: 1.7;
 }
 
@@ -597,18 +647,18 @@
 
 /* Text highlight classes */
 .highlight-text {
-    color: #667eea;
-    font-weight: 600;
+    color: var(--color-accent);  /* Turuncu vurgu */
+    font-weight: 700;
 }
 
 .success-text {
-    color: #38a169;
+    color: var(--color-primary);  /* Yeşil - sadece başarı */
     font-weight: 600;
 }
 
 .warning-text {
-    color: #e53e3e;
-    font-weight: 600;
+    color: var(--color-accent);  /* Turuncu */
+    font-weight: 700;
 }
 
 /* ============================================
