@@ -2690,13 +2690,23 @@ async function urunFormuKarsilastirmaController(req, res) {
        FROM isleme_ve_lojistik_maliyetleri`
     );
     
-    const taze = veriler.find(v => v.UrunTuru === 'TAZE');
-    const dondurulmus = veriler.find(v => v.UrunTuru === 'DONDURULMUS');
-    
-    if (!taze || !dondurulmus) {
+    if (!veriler || veriler.length === 0) {
+      console.error('isleme_ve_lojistik_maliyetleri tablosu boş');
       return res.status(404).json({
         success: false,
-        message: 'Ürün formu verileri bulunamadı'
+        message: 'Veritabanında ürün formu verileri bulunamadı. Lütfen veritabanını kontrol edin.'
+      });
+    }
+    
+    const taze = veriler.find(v => v.UrunTuru === 'TAZE' || v.UrunTuru === 'Taze');
+    const dondurulmus = veriler.find(v => v.UrunTuru === 'DONDURULMUS' || v.UrunTuru === 'DONDURULMUŞ' || v.UrunTuru === 'Dondurulmus');
+    
+    if (!taze || !dondurulmus) {
+      console.error('Ürün formu verileri bulunamadı. Mevcut veriler:', veriler.map(v => v.UrunTuru));
+      return res.status(404).json({
+        success: false,
+        message: `Ürün formu verileri bulunamadı. Taze: ${taze ? 'Var' : 'Yok'}, Dondurulmuş: ${dondurulmus ? 'Var' : 'Yok'}`,
+        availableData: veriler.map(v => v.UrunTuru)
       });
     }
     

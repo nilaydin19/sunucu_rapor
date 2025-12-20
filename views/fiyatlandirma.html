@@ -4,11 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fiyatlandırma Stratejisi - Karar Destek Sistemi</title>
-    <link rel="stylesheet" href="css/style.css?v=3.0.0">
+    <link rel="stylesheet" href="css/powerbi-theme.css">
+    <link rel="stylesheet" href="css/module-common.css">
     <link rel="stylesheet" href="css/fiyatlandirma.css?v=1.1.0">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -17,23 +15,96 @@
     <meta http-equiv="Expires" content="0">
 </head>
 <body>
-    <div class="fiyat-wrapper">
-        <nav class="fiyat-nav">
-            <a href="/" class="nav-back">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M19 12H5M12 19l-7-7 7-7"/>
-                </svg>
-                <span>Ana Sayfa</span>
+    <!-- Ortak Header -->
+    <header class="main-header">
+        <div class="header-top">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <g opacity="0.3">
+                            <line x1="50" y1="10" x2="50" y2="5" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="45" y2="8" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="55" y2="8" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="42" y2="12" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="58" y2="12" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="40" y2="15" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="60" y2="15" stroke="#2d5016" stroke-width="2"/>
+                        </g>
+                        <rect x="48" y="30" width="4" height="50" fill="#2d5016" rx="2"/>
+                        <path d="M 50 60 Q 35 50 30 65 Q 30 75 50 85 Q 70 75 70 65 Q 70 50 50 60" fill="#2d5016"/>
+                        <ellipse cx="50" cy="35" rx="8" ry="12" fill="#2d5016"/>
+                        <ellipse cx="50" cy="25" rx="6" ry="10" fill="#2d5016"/>
+                        <ellipse cx="50" cy="18" rx="5" ry="8" fill="#2d5016"/>
+                        <circle cx="50" cy="12" r="4" fill="#f4a261"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>IŞIKLILAR</h1>
+                    <p>Karar Destek Sistemi</p>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="main-nav">
+            <a href="/" class="nav-item" data-module="dashboard">
+                <span class="nav-number">📊</span>
+                <span class="nav-label">Anasayfa</span>
+            </a>
+            <a href="/kur-riski" class="nav-item" data-module="kur-riski">
+                <span class="nav-number">1</span>
+                <span class="nav-label">Kur Riski</span>
+            </a>
+            <a href="/vergi-optimizasyon" class="nav-item" data-module="vergi-optimizasyon">
+                <span class="nav-number">2</span>
+                <span class="nav-label">Vergi</span>
+            </a>
+            <a href="/pazar-onceliklendirme" class="nav-item" data-module="pazar-onceliklendirme">
+                <span class="nav-number">3</span>
+                <span class="nav-label">Pazar</span>
+            </a>
+            <a href="/sozlesme-finansman" class="nav-item" data-module="sozlesme-finansman">
+                <span class="nav-number">4</span>
+                <span class="nav-label">Sözleşme</span>
+            </a>
+            <a href="/fiyatlandirma" class="nav-item active" data-module="fiyatlandirma">
+                <span class="nav-number">5</span>
+                <span class="nav-label">Fiyatlandırma</span>
+            </a>
+            <a href="/uretim-kapasite" class="nav-item" data-module="uretim-kapasite">
+                <span class="nav-number">6</span>
+                <span class="nav-label">Üretim</span>
+            </a>
+            <a href="/sertifikasyon" class="nav-item" data-module="sertifikasyon">
+                <span class="nav-number">7</span>
+                <span class="nav-label">Sertifikasyon</span>
+            </a>
+            <a href="/urun-formu" class="nav-item" data-module="urun-formu">
+                <span class="nav-number">8</span>
+                <span class="nav-label">Ürün Formu</span>
+            </a>
+            <a href="/depolama" class="nav-item" data-module="depolama">
+                <span class="nav-number">9</span>
+                <span class="nav-label">Depolama</span>
+            </a>
+            <a href="/lojistik" class="nav-item" data-module="lojistik">
+                <span class="nav-number">10</span>
+                <span class="nav-label">Lojistik</span>
+            </a>
+            <a href="/sezon-takvimi" class="nav-item" data-module="sezon-takvimi">
+                <span class="nav-number">11</span>
+                <span class="nav-label">Takvim</span>
             </a>
         </nav>
+    </header>
 
-        <div class="fiyat-container">
-            <header class="fiyat-page-header">
-                <div class="header-content">
-                    <h1 class="page-title">Fiyatlandırma Stratejisi</h1>
-                    <p class="page-subtitle">Bölgesel talep yoğunluğuna göre optimal fiyat aralıklarını belirleyin</p>
-                </div>
-            </header>
+    <div class="module-page-wrapper">
+        <div class="module-page-container">
+            <div class="module-page-header">
+                <h1 class="module-page-title">Fiyatlandırma Stratejisi</h1>
+                <p class="module-page-subtitle">Bölgesel talep yoğunluğuna göre optimal fiyat aralıklarını belirleyin</p>
+            </div>
+
+        <div class="fiyat-wrapper">
 
             <div class="harita-section">
                 <div class="section-header">
@@ -41,11 +112,11 @@
                     <p class="section-description">İllere tıklayarak optimal fiyat önerilerini görüntüleyin</p>
                 </div>
                 
-                <div class="filtre-paneli" style="background: white; padding: 20px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                <div class="filtre-paneli" style="background: #1a202c; border: 1px solid #4a5568; padding: 20px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">
                     <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
                         <div class="filtre-grup">
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #4a5568; font-size: 14px;">Mevsim Seçimi:</label>
-                            <select id="mevsim-select" class="form-input" style="min-width: 150px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #e2e8f0; font-size: 14px;">Mevsim Seçimi:</label>
+                            <select id="mevsim-select" class="form-input" style="min-width: 150px; padding: 10px; border: 1px solid #4a5568; background: #2d3748; color: #e2e8f0; border-radius: 8px; font-size: 14px;">
                                 <option value="">Tüm Mevsimler (Ortalama)</option>
                                 <option value="KIŞ">Kış (Aralık-Ocak-Şubat)</option>
                                 <option value="İLKBAHAR">İlkbahar (Mart-Nisan-Mayıs)</option>
@@ -54,8 +125,8 @@
                             </select>
                         </div>
                         <div class="filtre-grup">
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #4a5568; font-size: 14px;">Ay Seçimi:</label>
-                            <select id="ay-select" class="form-input" style="min-width: 150px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #e2e8f0; font-size: 14px;">Ay Seçimi:</label>
+                            <select id="ay-select" class="form-input" style="min-width: 150px; padding: 10px; border: 1px solid #4a5568; background: #2d3748; color: #e2e8f0; border-radius: 8px; font-size: 14px;">
                                 <option value="">Tüm Aylar (Ortalama)</option>
                                 <option value="1">Ocak</option>
                                 <option value="2">Şubat</option>
@@ -72,11 +143,11 @@
                             </select>
                         </div>
                         <div class="filtre-grup" style="display: flex; align-items: flex-end;">
-                            <button onclick="haritayiYenile()" class="btn-primary" style="padding: 10px 24px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
+                            <button onclick="haritayiYenile()" class="btn-primary" style="padding: 10px 24px; background: #FFD700; color: #000000; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);">
                                 Filtrele
                             </button>
                         </div>
-                        <div class="filtre-bilgi" id="filtre-bilgi" style="margin-left: auto; padding: 10px; background: #f7fafc; border-radius: 8px; font-size: 13px; color: #718096;">
+                        <div class="filtre-bilgi" id="filtre-bilgi" style="margin-left: auto; padding: 10px; background: #2d3748; border: 1px solid #4a5568; border-radius: 8px; font-size: 13px; color: #a0aec0;">
                             <strong>Mevcut:</strong> Tüm ayların ortalaması
                         </div>
                     </div>
@@ -84,9 +155,9 @@
 
                 <div class="harita-container">
                     <div id="harita-wrapper" class="harita-wrapper" style="height: 600px; position: relative;">
-                        <div class="harita-loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                        <div class="harita-loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; background: #1a202c; border: 1px solid #4a5568; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
                             <div class="loading-spinner"></div>
-                            <p>Harita yükleniyor...</p>
+                            <p style="color: #a0aec0;">Harita yükleniyor...</p>
                         </div>
                         <div id="turkiye-haritasi" style="width: 100%; height: 100%; border-radius: 16px; overflow: hidden;"></div>
                     </div>
@@ -143,6 +214,7 @@
                     <p class="karar-uyari">⚠️ Bu bir öneridir. Son karar yöneticiye aittir.</p>
                 </div>
             </div>
+        </div>
         </div>
     </div>
 

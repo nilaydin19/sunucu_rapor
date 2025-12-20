@@ -3,13 +3,16 @@
    Modern, Profesyonel ve Estetik
    ============================================ */
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 /* Body ve wrapper arka planını garanti altına al */
 html,
 body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
     background: #2d3748 !important;
     margin: 0 !important;
     padding: 0 !important;
-    color: var(--color-white) !important;
+    color: #FFFFFF !important;
 }
 
 .module-page-container {
@@ -89,7 +92,7 @@ body {
 }
 
 .page-title {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 48px;
     font-weight: 700;
     color: var(--color-dark);
@@ -99,7 +102,7 @@ body {
 }
 
 .page-subtitle {
-    font-family: 'Source Sans Pro', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 18px;
     font-weight: 400;
     color: var(--color-dark-secondary);
@@ -158,23 +161,23 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: var(--color-white);
-    border: var(--border-net);
-    color: var(--color-dark);
+    background: #FFD700;
+    border: none;
+    color: #000000;
     padding: var(--spacing-sm) var(--spacing-md);
     border-radius: 6px;
     font-weight: 600;
     font-size: var(--font-size-sm);
     cursor: pointer;
     transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
 }
 
 .btn-refresh:hover {
-    background: var(--color-accent);  /* Turuncu vurgu */
-    color: white;
-    border-color: var(--color-accent);
+    background: #FFC107;
+    color: #000000;
     transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(237, 137, 54, 0.2);
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
 }
 
 .btn-refresh:active {
@@ -211,10 +214,10 @@ body {
 }
 
 .btn-secondary {
-    background-color: var(--color-white);
-    color: var(--color-dark-secondary);
+    background-color: #FFD700;
+    color: #000000;
     padding: 10px 18px;
-    border: var(--border-net);
+    border: none;
     border-radius: 4px;
     font-size: var(--font-size-sm);
     font-weight: 500;
@@ -223,13 +226,14 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
 }
 
 .btn-secondary:hover {
-    background-color: var(--color-accent);
-    color: var(--color-white);
-    border-color: var(--color-accent);
+    background-color: #FFC107;
+    color: #000000;
     transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
 }
 
 .btn-secondary svg {
@@ -260,7 +264,7 @@ body {
 }
 
 .section-title {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 32px;
     font-weight: 600;
     color: var(--color-dark);
@@ -268,7 +272,7 @@ body {
 }
 
 .section-description {
-    font-family: 'Source Sans Pro', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 16px;
     color: var(--color-dark-secondary);
     margin: 0;
@@ -305,7 +309,7 @@ body {
 }
 
 .label-text {
-    font-family: 'Source Sans Pro', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-weight: 600;
     font-size: 14px;
     color: var(--color-dark);
@@ -314,7 +318,7 @@ body {
 }
 
 .label-unit {
-    font-family: 'Source Sans Pro', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 12px;
     color: var(--color-dark-secondary);
     background: var(--color-bg);
@@ -349,7 +353,7 @@ body {
 }
 
 .field-hint {
-    font-family: 'Source Sans Pro', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 13px;
     color: var(--color-dark-secondary);
     margin-top: 8px;
@@ -362,8 +366,8 @@ body {
     align-items: center;
     justify-content: center;
     gap: 12px;
-    background: var(--color-accent);  /* Turuncu vurgu */
-    color: white;
+    background: #FFD700;
+    color: #000000;
     border: none;
     padding: var(--spacing-sm) var(--spacing-lg);
     border-radius: 6px;
@@ -371,13 +375,14 @@ body {
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s ease;
-    box-shadow: 0 2px 4px rgba(237, 137, 54, 0.3);
+    box-shadow: 0 2px 4px rgba(255, 215, 0, 0.3);
 }
 
 .btn-primary:hover {
-    background: var(--color-accent-dark);
+    background: #FFC107;
+    color: #000000;
     transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(237, 137, 54, 0.4);
+    box-shadow: 0 4px 8px rgba(255, 215, 0, 0.4);
 }
 
 .btn-primary:active {
@@ -388,6 +393,8 @@ body {
     opacity: 0.6;
     cursor: not-allowed;
     transform: none;
+    background: #FFD700;
+    color: #000000;
 }
 
 .btn-primary svg {
@@ -449,7 +456,7 @@ body {
 }
 
 .result-label {
-    font-family: 'Source Sans Pro', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 12px;
     font-weight: 600;
     color: var(--color-dark-secondary);
@@ -459,7 +466,7 @@ body {
 }
 
 .result-value {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 36px;
     font-weight: 700;
     color: var(--color-dark);
@@ -468,7 +475,7 @@ body {
 }
 
 .result-meta {
-    font-family: 'Source Sans Pro', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 13px;
     color: var(--color-dark-secondary);
     margin-top: 8px;
@@ -493,7 +500,7 @@ body {
 }
 
 .chart-title {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 28px;
     font-weight: 600;
     color: var(--color-dark);
@@ -501,7 +508,7 @@ body {
 }
 
 .chart-subtitle {
-    font-family: 'Source Sans Pro', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 14px;
     color: var(--color-dark-secondary);
     margin: 0;
@@ -550,7 +557,7 @@ body {
 }
 
 .loading-text {
-    font-family: 'Source Sans Pro', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 16px;
     color: var(--color-dark-secondary);
     font-weight: 500;
@@ -622,7 +629,7 @@ body {
 }
 
 .karar-ozeti-title {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 24px;
     font-weight: 600;
     color: var(--color-dark);
@@ -630,7 +637,7 @@ body {
 }
 
 .karar-ozeti-content {
-    font-family: 'Source Sans Pro', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 15px;
     color: var(--color-dark-secondary);
     line-height: 1.7;

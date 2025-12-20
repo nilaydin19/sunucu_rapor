@@ -123,39 +123,40 @@ body {
 }
 
 .kpi-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #1a202c;
+    border: 1px solid #4a5568;
     border-radius: 12px;
     padding: 20px;
     display: flex;
     align-items: center;
     gap: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
     transition: all 0.3s;
 }
 
 .kpi-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
 }
 
 .kpi-card.highlight {
-    background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(124, 58, 237, 0.2));
-    border-color: rgba(0, 212, 255, 0.3);
+    background: #1a202c;
+    border: 1px solid #4a5568;
 }
 
 .kpi-card.success {
-    border-color: #10b981;
-    background: rgba(16, 185, 129, 0.1);
+    background: #1a202c;
+    border: 1px solid #4a5568;
 }
 
 .kpi-card.warning {
-    border-color: #f59e0b;
-    background: rgba(245, 158, 11, 0.1);
+    background: #1a202c;
+    border: 1px solid #4a5568;
 }
 
 .kpi-card.danger {
-    border-color: #ef4444;
-    background: rgba(239, 68, 68, 0.1);
+    background: #1a202c;
+    border: 1px solid #4a5568;
 }
 
 .kpi-icon {

@@ -4,31 +4,100 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>İhracat Vergi Analizi - Mısır → Türkiye | Karar Destek Sistemi</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/powerbi-theme.css">
+    <link rel="stylesheet" href="css/module-common.css">
     <link rel="stylesheet" href="css/vergi-optimizasyon.css?v=3.0.0">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
-    <div class="container">
-        <header class="page-header">
-            <div class="header-content">
-                <div class="header-top">
-                    <div>
-                        <h1>🌍 Mısır → Türkiye İhracat Vergi Analizi</h1>
-                        <p class="subtitle">İhracat vergi değişikliklerinin karlılık etkisini analiz edin</p>
-                    </div>
-                    <a href="/" class="btn-back">← Ana Sayfa</a>
+    <!-- Ortak Header -->
+    <header class="main-header">
+        <div class="header-top">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <g opacity="0.3">
+                            <line x1="50" y1="10" x2="50" y2="5" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="45" y2="8" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="55" y2="8" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="42" y2="12" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="58" y2="12" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="40" y2="15" stroke="#2d5016" stroke-width="2"/>
+                            <line x1="50" y1="10" x2="60" y2="15" stroke="#2d5016" stroke-width="2"/>
+                        </g>
+                        <rect x="48" y="30" width="4" height="50" fill="#2d5016" rx="2"/>
+                        <path d="M 50 60 Q 35 50 30 65 Q 30 75 50 85 Q 70 75 70 65 Q 70 50 50 60" fill="#2d5016"/>
+                        <ellipse cx="50" cy="35" rx="8" ry="12" fill="#2d5016"/>
+                        <ellipse cx="50" cy="25" rx="6" ry="10" fill="#2d5016"/>
+                        <ellipse cx="50" cy="18" rx="5" ry="8" fill="#2d5016"/>
+                        <circle cx="50" cy="12" r="4" fill="#f4a261"/>
+                    </svg>
                 </div>
-                <div class="ihracat-badge">
-                    <span class="badge-item">📍 Menşe: Mısır</span>
-                    <span class="badge-item">📍 Varış: Türkiye</span>
-                    <span class="badge-item">📦 Ürün: Çilek</span>
+                <div class="logo-text">
+                    <h1>IŞIKLILAR</h1>
+                    <p>Karar Destek Sistemi</p>
                 </div>
             </div>
-        </header>
+        </div>
+        
+        <nav class="main-nav">
+            <a href="/" class="nav-item" data-module="dashboard">
+                <span class="nav-number">📊</span>
+                <span class="nav-label">Anasayfa</span>
+            </a>
+            <a href="/kur-riski" class="nav-item" data-module="kur-riski">
+                <span class="nav-number">1</span>
+                <span class="nav-label">Kur Riski</span>
+            </a>
+            <a href="/vergi-optimizasyon" class="nav-item active" data-module="vergi-optimizasyon">
+                <span class="nav-number">2</span>
+                <span class="nav-label">Vergi</span>
+            </a>
+            <a href="/pazar-onceliklendirme" class="nav-item" data-module="pazar-onceliklendirme">
+                <span class="nav-number">3</span>
+                <span class="nav-label">Pazar</span>
+            </a>
+            <a href="/sozlesme-finansman" class="nav-item" data-module="sozlesme-finansman">
+                <span class="nav-number">4</span>
+                <span class="nav-label">Sözleşme</span>
+            </a>
+            <a href="/fiyatlandirma" class="nav-item" data-module="fiyatlandirma">
+                <span class="nav-number">5</span>
+                <span class="nav-label">Fiyatlandırma</span>
+            </a>
+            <a href="/uretim-kapasite" class="nav-item" data-module="uretim-kapasite">
+                <span class="nav-number">6</span>
+                <span class="nav-label">Üretim</span>
+            </a>
+            <a href="/sertifikasyon" class="nav-item" data-module="sertifikasyon">
+                <span class="nav-number">7</span>
+                <span class="nav-label">Sertifikasyon</span>
+            </a>
+            <a href="/urun-formu" class="nav-item" data-module="urun-formu">
+                <span class="nav-number">8</span>
+                <span class="nav-label">Ürün Formu</span>
+            </a>
+            <a href="/depolama" class="nav-item" data-module="depolama">
+                <span class="nav-number">9</span>
+                <span class="nav-label">Depolama</span>
+            </a>
+            <a href="/lojistik" class="nav-item" data-module="lojistik">
+                <span class="nav-number">10</span>
+                <span class="nav-label">Lojistik</span>
+            </a>
+            <a href="/sezon-takvimi" class="nav-item" data-module="sezon-takvimi">
+                <span class="nav-number">11</span>
+                <span class="nav-label">Takvim</span>
+            </a>
+        </nav>
+    </header>
+
+    <div class="module-page-wrapper">
+        <div class="module-page-container">
+            <div class="module-page-header">
+                <h1 class="module-page-title">🌍 Mısır → Türkiye İhracat Vergi Analizi</h1>
+                <p class="module-page-subtitle">İhracat vergi değişikliklerinin karlılık etkisini analiz edin</p>
+            </div>
 
         <main class="vergi-main">
             <!-- Güncel Vergi Oranları Kartları (Power BI Tarzı) -->
@@ -210,6 +279,7 @@
                 </div>
             </div>
         </main>
+        </div>
     </div>
 
     <script src="js/vergi-optimizasyon.js?v=4.2.1"></script>

@@ -53,19 +53,22 @@ body {
 }
 
 .btn-home {
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
+    background: #FFD700;
+    color: #000000;
     padding: 10px 20px;
     border-radius: 8px;
     text-decoration: none;
     font-weight: 600;
     transition: all 0.3s;
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    border: none;
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
 }
 
 .btn-home:hover {
-    background: rgba(255, 255, 255, 0.3);
+    background: #FFC107;
+    color: #000000;
     transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
 }
 
 /* Tab Container */

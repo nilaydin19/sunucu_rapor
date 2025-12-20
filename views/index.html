@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Işıklılar Karar Destek Sistemi</title>
+    <title>Anasayfa - Işıklılar Karar Destek Sistemi</title>
     <link rel="stylesheet" href="css/powerbi-theme.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -43,7 +43,7 @@
         <nav class="main-nav">
             <a href="/" class="nav-item active" data-module="dashboard">
                 <span class="nav-number">📊</span>
-                <span class="nav-label">Dashboard</span>
+                <span class="nav-label">Anasayfa</span>
             </a>
             <a href="/kur-riski" class="nav-item" data-module="kur-riski">
                 <span class="nav-number">1</span>
@@ -96,26 +96,8 @@
     <div class="dashboard-unified">
         <!-- Ana İçerik Alanı -->
         <main class="dashboard-main">
-            <!-- Canlı Dolar Kuru Kartı -->
-            <div class="glass-card kur-card">
-                <div class="card-header">
-                    <h3 class="card-title">Canlı Dolar Kuru</h3>
-                </div>
-                <div class="card-body">
-                    <div class="kur-value" id="canli-kur">-</div>
-                    <button class="refresh-btn" id="kur-yenile">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="23 4 23 10 17 10"></polyline>
-                            <polyline points="1 20 1 14 7 14"></polyline>
-                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                        </svg>
-                        Yenile
-                    </button>
-                </div>
-            </div>
-
             <!-- Dünya Pazar Haritası -->
-            <div class="glass-card map-card">
+            <div class="glass-card">
                 <div class="card-header">
                     <h3 class="card-title">🌍 Dünya Pazar Haritası</h3>
                     <a href="/pazar-onceliklendirme" class="detail-link">Detaylı Analiz →</a>
@@ -165,9 +147,7 @@
                     <a href="/sertifikasyon" class="detail-link">Detaylı Analiz →</a>
                 </div>
                 <div class="card-body">
-                    <div style="position: relative; height: 300px; width: 100%;">
-                        <canvas id="sertifika-bubble-chart"></canvas>
-                    </div>
+                    <canvas id="sertifika-bubble-chart"></canvas>
                 </div>
             </div>
 
@@ -193,8 +173,8 @@
                 </div>
             </div>
 
-            <!-- Lojistik Tablosu -->
-            <div class="glass-card table-card">
+            <!-- Lojistik Tablosu - Sağ Alt Köşe -->
+            <div class="glass-card table-card lojistik-corner">
                 <div class="card-header">
                     <h3 class="card-title">Tüm Pazarlar – Lojistik Özeti</h3>
                     <a href="/lojistik" class="detail-link">Detaylı Analiz →</a>

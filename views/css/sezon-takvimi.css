@@ -2,28 +2,24 @@
    İhracat Sezon Takvimi - Power BI Tasarım
    ============================================ */
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 .sezon-wrapper {
     min-height: 100vh;
-    background: linear-gradient(135deg, #0f1419 0%, #1a2634 50%, #0f1419 100%);
+    background: transparent;
     padding-bottom: 60px;
 }
 
-/* Navigation */
+/* Navigation - Artık kullanılmıyor, main-header kullanılıyor */
 .sezon-nav {
-    padding: 20px 40px;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    display: none !important;
 }
 
 .nav-back {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: rgba(255, 255, 255, 0.8);
+    color: #A0AEC0;
     text-decoration: none;
     font-weight: 500;
     font-size: 14px;
@@ -52,18 +48,18 @@
 }
 
 .page-title {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 48px;
     font-weight: 700;
-    color: #ffffff;
+    color: #FFFFFF;
     margin: 0 0 16px 0;
     text-shadow: 0 4px 20px rgba(78, 205, 196, 0.3);
 }
 
 .page-subtitle {
-    font-family: 'Source Sans Pro', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 18px;
-    color: rgba(255, 255, 255, 0.7);
+    color: #A0AEC0;
     margin: 0 0 20px 0;
 }
 
@@ -116,25 +112,25 @@
 }
 
 .kpi-card {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
+    background: #1a202c;
+    border: 1px solid #4a5568;
+    border-radius: 12px;
     padding: 24px;
     display: flex;
     align-items: center;
     gap: 16px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
     transition: all 0.3s ease;
 }
 
 .kpi-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 30px rgba(78, 205, 196, 0.2);
-    border-color: rgba(78, 205, 196, 0.3);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
 }
 
 .kpi-card.highlight {
-    background: linear-gradient(145deg, rgba(78, 205, 196, 0.2) 0%, rgba(78, 205, 196, 0.05) 100%);
-    border-color: rgba(78, 205, 196, 0.4);
+    background: #1a202c;
+    border: 1px solid #4a5568;
 }
 
 .kpi-icon {
@@ -142,15 +138,15 @@
 }
 
 .kpi-value {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 28px;
     font-weight: 700;
-    color: #ffffff;
+    color: #FFFFFF;
 }
 
 .kpi-label {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.6);
+    color: #A0AEC0;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     margin-top: 4px;
@@ -162,16 +158,16 @@
 }
 
 .section-title {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 28px;
     font-weight: 600;
-    color: #ffffff;
+    color: #FFFFFF;
     margin: 0 0 8px 0;
 }
 
 .section-description {
     font-size: 15px;
-    color: rgba(255, 255, 255, 0.6);
+    color: #A0AEC0;
     margin: 0;
 }
 
@@ -226,13 +222,13 @@
 .ay-card .ay-adi {
     font-weight: 700;
     font-size: 14px;
-    color: #ffffff;
+    color: #FFFFFF;
     margin-bottom: 4px;
 }
 
 .ay-card .ay-oran {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.5);
+    color: #A0AEC0;
 }
 
 /* Detay Section */
@@ -254,10 +250,10 @@
 }
 
 .card-title {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 18px;
     font-weight: 600;
-    color: #ffffff;
+    color: #FFFFFF;
     margin: 0 0 20px 0;
 }
 
@@ -281,7 +277,7 @@
     padding: 12px;
     font-size: 11px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.6);
+    color: #A0AEC0;
     text-transform: uppercase;
     border-bottom: 2px solid rgba(255, 255, 255, 0.1);
 }
@@ -289,7 +285,7 @@
 .sezon-tablo td {
     padding: 12px;
     font-size: 14px;
-    color: #ffffff;
+    color: #FFFFFF;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
@@ -333,7 +329,7 @@
     padding: 12px 8px;
     font-size: 12px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.7);
+    color: #A0AEC0;
     text-align: center;
     border-bottom: 2px solid rgba(255, 255, 255, 0.1);
 }
@@ -352,7 +348,7 @@
 .takvim-tablo td:first-child {
     text-align: left;
     font-weight: 600;
-    color: #ffffff;
+    color: #FFFFFF;
 }
 
 .takvim-tablo .cell {
@@ -398,14 +394,14 @@
 }
 
 .sevkiyat-detay .detay-item .label {
-    color: rgba(255, 255, 255, 0.7);
+    color: #A0AEC0;
     font-size: 14px;
 }
 
 .sevkiyat-detay .detay-item .value {
     font-weight: 700;
     font-size: 18px;
-    color: #ffffff;
+    color: #FFFFFF;
 }
 
 .sevkiyat-detay .detay-item .value.success {
@@ -428,7 +424,7 @@
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.6);
+    color: #A0AEC0;
 }
 
 .legend-item .dot {
@@ -488,16 +484,16 @@
 }
 
 .karar-ozeti-title {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 24px;
     font-weight: 600;
-    color: #ffffff;
+    color: #FFFFFF;
     margin: 0;
 }
 
 .karar-ozeti-content {
     font-size: 15px;
-    color: rgba(255, 255, 255, 0.85);
+    color: #FFFFFF;
     line-height: 1.8;
 }
 

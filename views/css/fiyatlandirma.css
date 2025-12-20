@@ -5,7 +5,7 @@
 
 .fiyat-wrapper {
     min-height: 100vh;
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    background: #2d3748;
     padding-bottom: 60px;
 }
 
@@ -58,14 +58,14 @@
     font-family: 'Playfair Display', serif;
     font-size: 32px;
     font-weight: 600;
-    color: #1a202c;
+    color: #e2e8f0;
     margin: 0;
 }
 
 .section-description {
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 16px;
-    color: #718096;
+    color: #a0aec0;
     margin: 8px 0 0 0;
     line-height: 1.6;
 }
@@ -79,18 +79,18 @@
 }
 
 .harita-container {
-    background: #ffffff;
-    border-radius: 20px;
+    background: #1a202c;
+    border: 1px solid #4a5568;
+    border-radius: 12px;
     padding: 40px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
 .harita-wrapper {
     position: relative;
     min-height: 600px;
-    background: #f7fafc;
-    border-radius: 16px;
+    background: #2d3748;
+    border-radius: 12px;
     overflow: hidden;
     margin-bottom: 24px;
 }
@@ -110,7 +110,12 @@
     left: 50%;
     transform: translate(-50%, -50%);
     text-align: center;
-    color: #718096;
+    color: #a0aec0;
+    background: #1a202c;
+    border: 1px solid #4a5568;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .harita-loading .loading-spinner {
@@ -136,19 +141,19 @@
 }
 
 .il-item {
-    background: white;
+    background: #1a202c;
+    border: 1px solid #4a5568;
     padding: 16px;
     border-radius: 12px;
     cursor: pointer;
     transition: all 0.3s ease;
-    border: 2px solid transparent;
     text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
 .il-item:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-    border-color: #667eea;
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
 }
 
 .il-item.yuksek {
@@ -167,14 +172,14 @@
     font-family: 'Source Sans Pro', sans-serif;
     font-weight: 600;
     font-size: 16px;
-    color: #1a202c;
+    color: #e2e8f0;
     margin-bottom: 8px;
 }
 
 .il-item-talep {
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 12px;
-    color: #718096;
+    color: #a0aec0;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -183,7 +188,7 @@
     font-family: 'Playfair Display', serif;
     font-size: 24px;
     font-weight: 700;
-    color: #667eea;
+    color: #e2e8f0;
     margin-top: 8px;
 }
 
@@ -196,7 +201,8 @@
     justify-content: center;
     gap: 32px;
     padding: 20px;
-    background: #f7fafc;
+    background: #1a202c;
+    border: 1px solid #4a5568;
     border-radius: 12px;
 }
 
@@ -210,14 +216,14 @@
     width: 24px;
     height: 24px;
     border-radius: 6px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 .legend-item span {
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 14px;
     font-weight: 500;
-    color: #4a5568;
+    color: #e2e8f0;
 }
 
 /* ============================================
@@ -241,9 +247,9 @@
 }
 
 .btn-close {
-    background: #f7fafc;
-    border: 1px solid #e2e8f0;
-    color: #4a5568;
+    background: #FFD700;
+    border: none;
+    color: #000000;
     padding: 10px;
     border-radius: 10px;
     cursor: pointer;
@@ -251,10 +257,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
 }
 
 .btn-close:hover {
-    background: #e53e3e;
+    background: #FFC107;
+    color: #000000;
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
     color: white;
     border-color: #e53e3e;
     transform: rotate(90deg);
@@ -268,11 +277,11 @@
 }
 
 .il-detay-kart {
-    background: #ffffff;
-    border-radius: 16px;
+    background: #1a202c;
+    border: 1px solid #4a5568;
+    border-radius: 12px;
     padding: 28px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
@@ -303,7 +312,7 @@
     font-family: 'Source Sans Pro', sans-serif;
     font-size: 12px;
     font-weight: 600;
-    color: #718096;
+    color: #a0aec0;
     text-transform: uppercase;
     letter-spacing: 1px;
     margin-bottom: 12px;
@@ -313,7 +322,7 @@
     font-family: 'Playfair Display', serif;
     font-size: 36px;
     font-weight: 700;
-    color: #1a202c;
+    color: #e2e8f0;
     margin: 8px 0;
     line-height: 1.2;
 }
@@ -330,18 +339,18 @@
    ============================================ */
 
 .fiyat-grafik-container {
-    background: #ffffff;
-    border-radius: 20px;
+    background: #1a202c;
+    border: 1px solid #4a5568;
+    border-radius: 12px;
     padding: 40px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
 .grafik-title {
     font-family: 'Playfair Display', serif;
     font-size: 28px;
     font-weight: 600;
-    color: #1a202c;
+    color: #e2e8f0;
     margin: 0 0 32px 0;
 }
 
@@ -391,27 +400,27 @@
 
 /* Karar Özeti Bölümü */
 .karar-ozeti {
-    background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
-    border: 2px solid #667eea40;
-    border-radius: 16px;
+    background: #1a202c;
+    border: 1px solid #4a5568;
+    border-radius: 12px;
     padding: 24px;
 }
 
 .karar-ozeti h3 {
     font-size: 1.3rem;
-    color: #667eea;
+    color: #e2e8f0;
     margin-bottom: 16px;
     font-weight: 600;
 }
 
 .karar-ozeti .ozet-content {
-    color: #2d3748;
+    color: #e2e8f0;
     line-height: 1.8;
     font-size: 1rem;
 }
 
 .karar-ozeti .highlight-text {
-    color: #667eea;
+    color: #f4a261;
     font-weight: 600;
 }
 
@@ -433,9 +442,55 @@
 .karar-ozeti .karar-uyari {
     margin-top: 16px;
     padding-top: 16px;
-    border-top: 1px solid #667eea30;
-    color: #718096;
+    border-top: 1px solid #4a5568;
+    color: #a0aec0;
     font-size: 0.9rem;
     font-style: italic;
+}
+
+/* Leaflet Harita Kontrolleri Dark Theme */
+.leaflet-control-zoom {
+    background: #1a202c !important;
+    border: 1px solid #4a5568 !important;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3) !important;
+}
+
+.leaflet-control-zoom a {
+    background-color: #1a202c !important;
+    color: #e2e8f0 !important;
+    border-bottom: 1px solid #4a5568 !important;
+}
+
+.leaflet-control-zoom a:hover {
+    background-color: #2d3748 !important;
+    color: #e2e8f0 !important;
+}
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+    background-color: #1a202c !important;
+    color: #e2e8f0 !important;
+}
+
+.leaflet-bar-part {
+    background-color: #1a202c !important;
+}
+
+.leaflet-popup-content-wrapper {
+    background: #1a202c !important;
+    color: #e2e8f0 !important;
+    border: 1px solid #4a5568 !important;
+}
+
+.leaflet-popup-tip {
+    background: #1a202c !important;
+}
+
+.leaflet-popup-close-button {
+    color: #e2e8f0 !important;
+}
+
+.leaflet-container {
+    background: #2d3748 !important;
 }
 

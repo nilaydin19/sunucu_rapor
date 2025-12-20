@@ -334,8 +334,8 @@ main {
    ============================================ */
 
 .btn-primary {
-    background: var(--primary-gradient);
-    color: white;
+    background: #FFD700;
+    color: #000000;
     border: none;
     padding: 14px 28px;
     border-radius: 12px;
@@ -346,7 +346,7 @@ main {
     width: 100%;
     position: relative;
     overflow: hidden;
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
     letter-spacing: 0.3px;
 }
 
@@ -358,14 +358,16 @@ main {
     width: 0;
     height: 0;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.3);
+    background: rgba(0, 0, 0, 0.1);
     transform: translate(-50%, -50%);
     transition: width 0.6s, height 0.6s;
 }
 
 .btn-primary:hover {
+    background: #FFC107;
+    color: #000000;
     transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
 }
 
 .btn-primary:hover::before {

@@ -3,15 +3,17 @@
  * İhracat Müdürü için Profesyonel Dashboard Tasarımı
  */
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 * {
-    font-family: 'Source Sans Pro', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 .vergi-main {
     max-width: 1600px;
     margin: 0 auto;
     padding: 32px;
-    background: #f5f7fa;
+    background: #2d3748;
 }
 
 .page-header {
@@ -89,11 +91,12 @@
 }
 
 .filtre-paneli {
-    background: white;
+    background: #1a202c;
+    border: 1px solid #4a5568;
     padding: 24px;
-    border-radius: 16px;
+    border-radius: 12px;
     margin-bottom: 24px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
     display: flex;
     gap: 20px;
     align-items: flex-end;
@@ -108,13 +111,15 @@
 
 .filtre-grup label {
     font-weight: 600;
-    color: #4a5568;
+    color: #e2e8f0;
     font-size: 14px;
 }
 
 .form-input {
     padding: 12px 16px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #4a5568;
+    background: #2d3748;
+    color: #e2e8f0;
     border-radius: 8px;
     font-size: 14px;
     font-family: 'Source Sans Pro', sans-serif;
@@ -123,26 +128,28 @@
 
 .form-input:focus {
     outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    border-color: #4a5568;
+    box-shadow: 0 0 0 3px rgba(74, 85, 104, 0.1);
 }
 
 .btn-primary {
     padding: 12px 24px;
-    background: #667eea;
-    color: white;
+    background: #FFD700;
+    color: #000000;
     border: none;
     border-radius: 8px;
     font-weight: 600;
     font-size: 14px;
     cursor: pointer;
     transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
 }
 
 .btn-primary:hover {
-    background: #5568d3;
+    background: #FFC107;
+    color: #000000;
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
 }
 
 .btn-primary:active {
@@ -150,16 +157,17 @@
 }
 
 .info-card {
-    background: white;
+    background: #1a202c;
+    border: 1px solid #4a5568;
     padding: 24px;
-    border-radius: 16px;
+    border-radius: 12px;
     margin-bottom: 24px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
 .info-card h3 {
     margin: 0 0 16px 0;
-    color: #2d3748;
+    color: #e2e8f0;
     font-size: 18px;
     font-weight: 600;
 }
@@ -173,58 +181,51 @@
 }
 
 .kpi-kart {
-    background: white;
+    background: #1a202c;
+    border: 1px solid #4a5568;
     padding: 24px;
-    border-radius: 16px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-    border-left: 4px solid #667eea;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
 }
 
 .kpi-kart::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-    transform: scaleX(0);
-    transition: transform 0.3s ease;
+    display: none;
 }
 
 .kpi-kart:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
 }
 
 .kpi-kart:hover::before {
-    transform: scaleX(1);
+    display: none;
 }
 
 .kpi-kart.success {
-    border-left-color: #38a169;
+    background: #1a202c;
+    border: 1px solid #4a5568;
 }
 
 .kpi-kart.success::before {
-    background: linear-gradient(90deg, #38a169 0%, #2f855a 100%);
+    display: none;
 }
 
 .kpi-kart.highlight {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border-left: none;
+    background: #1a202c;
+    border: 1px solid #4a5568;
+    color: inherit;
 }
 
 .kpi-kart.highlight .kpi-label,
 .kpi-kart.highlight .kpi-meta {
-    color: rgba(255, 255, 255, 0.9);
+    color: inherit;
 }
 
 .kpi-kart.highlight .kpi-deger {
-    color: white;
+    color: inherit;
 }
 
 .kpi-header {
@@ -256,7 +257,7 @@
 
 .kpi-meta {
     font-size: 12px;
-    color: #a0aec0;
+    color: #A0AEC0;
     font-weight: 500;
     margin-bottom: 8px;
 }
@@ -290,11 +291,11 @@
 }
 
 .grafik-kart {
-    background: white;
+    background: #1a202c;
+    border: 1px solid #4a5568;
     padding: 28px;
-    border-radius: 16px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-    border-top: 4px solid #667eea;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
 .grafik-kart.full-width {
@@ -304,19 +305,19 @@
 .grafik-header {
     margin-bottom: 24px;
     padding-bottom: 16px;
-    border-bottom: 2px solid #e2e8f0;
+    border-bottom: 1px solid #4a5568;
 }
 
 .grafik-header h3 {
     margin: 0 0 6px 0;
-    color: #2d3748;
+    color: #e2e8f0;
     font-size: 20px;
     font-weight: 700;
 }
 
 .grafik-subtitle {
     margin: 0;
-    color: #718096;
+    color: #a0aec0;
     font-size: 13px;
     font-weight: 400;
 }
@@ -362,12 +363,12 @@
 .section-title {
     font-size: 24px;
     font-weight: 700;
-    color: #2d3748;
+    color: #e2e8f0;
     margin-bottom: 8px;
 }
 
 .section-description {
-    color: #718096;
+    color: #a0aec0;
     font-size: 14px;
     margin-bottom: 20px;
 }
@@ -379,46 +380,37 @@
 }
 
 .vergi-kart {
-    background: white;
+    background: #1a202c;
+    border: 1px solid #4a5568;
     padding: 24px;
-    border-radius: 16px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
     cursor: pointer;
     transition: all 0.3s ease;
-    border: 2px solid transparent;
     position: relative;
     overflow: hidden;
 }
 
 .vergi-kart::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-    transform: scaleX(0);
-    transition: transform 0.3s ease;
+    display: none;
 }
 
 .vergi-kart:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
-    border-color: #667eea;
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
 }
 
 .vergi-kart:hover::before {
-    transform: scaleX(1);
+    display: none;
 }
 
 .vergi-kart.active {
-    border-color: #667eea;
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+    border: 1px solid #4a5568;
+    background: #1a202c;
 }
 
 .vergi-kart.active::before {
-    transform: scaleX(1);
+    display: none;
 }
 
 .vergi-kart-header {
@@ -431,13 +423,13 @@
 .vergi-kart-title {
     font-size: 18px;
     font-weight: 700;
-    color: #2d3748;
+    color: #e2e8f0;
     margin: 0;
 }
 
 .vergi-kart-badge {
-    background: #667eea;
-    color: white;
+    background: #4a5568;
+    color: #e2e8f0;
     padding: 4px 12px;
     border-radius: 12px;
     font-size: 12px;
@@ -447,13 +439,13 @@
 .vergi-kart-oran {
     font-size: 36px;
     font-weight: 700;
-    color: #667eea;
+    color: #e2e8f0;
     margin: 12px 0;
 }
 
 .vergi-kart-meta {
     font-size: 13px;
-    color: #718096;
+    color: #a0aec0;
     margin-top: 8px;
 }
 
@@ -466,22 +458,23 @@
 .loading-kart {
     text-align: center;
     padding: 40px;
-    color: #718096;
+    color: #a0aec0;
 }
 
 /* Power BI Tarzı Tab Geçişi */
 .tab-container {
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    background: #1a202c;
+    border: 1px solid #4a5568;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
     overflow: hidden;
     margin-bottom: 24px;
 }
 
 .tab-header {
     display: flex;
-    background: #f7fafc;
-    border-bottom: 2px solid #e2e8f0;
+    background: #2d3748;
+    border-bottom: 1px solid #4a5568;
     padding: 0;
 }
 
@@ -494,20 +487,20 @@
     cursor: pointer;
     font-size: 15px;
     font-weight: 600;
-    color: #718096;
+    color: #a0aec0;
     transition: all 0.3s ease;
     position: relative;
 }
 
 .tab-btn:hover {
-    background: rgba(102, 126, 234, 0.05);
-    color: #667eea;
+    background: rgba(74, 85, 104, 0.3);
+    color: #e2e8f0;
 }
 
 .tab-btn.active {
-    color: #667eea;
-    border-bottom-color: #667eea;
-    background: white;
+    color: #e2e8f0;
+    border-bottom-color: #4a5568;
+    background: #1a202c;
 }
 
 .tab-btn span {
@@ -519,6 +512,7 @@
 .tab-content {
     display: none;
     padding: 24px;
+    background: #1a202c;
 }
 
 .tab-content.active {

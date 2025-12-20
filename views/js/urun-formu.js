@@ -50,9 +50,18 @@ async function analiziGuncelle() {
     try {
         // Karşılaştırma verilerini al
         const response = await fetch(`/api/urun-formu/karsilastirma?miktarKg=${miktar}`);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
         const result = await response.json();
         
-        if (result.success && result.data) {
+        if (!result.success) {
+            throw new Error(result.message || 'API başarısız yanıt döndü');
+        }
+        
+        if (result.data) {
             sonVeriler = result.data;
             
             // KPI'ları güncelle
@@ -68,9 +77,12 @@ async function analiziGuncelle() {
             // Karar özetini oluştur
             kararOzetiOlustur(result.data);
             
-            // Güncelleme zamanı
-            document.getElementById('update-time').textContent = 
-                'Son güncelleme: ' + new Date().toLocaleTimeString('tr-TR');
+            // Güncelleme zamanı (varsa)
+            const updateTimeEl = document.getElementById('update-time');
+            if (updateTimeEl) {
+                updateTimeEl.textContent = 
+                    'Son güncelleme: ' + new Date().toLocaleTimeString('tr-TR');
+            }
         }
         
         // Kar eğrisini al
@@ -78,7 +90,8 @@ async function analiziGuncelle() {
         
     } catch (error) {
         console.error('Analiz hatası:', error);
-        alert('Analiz yapılırken hata oluştu');
+        const errorMessage = error.message || 'Bilinmeyen bir hata oluştu';
+        alert(`Analiz yapılırken hata oluştu:\n${errorMessage}\n\nLütfen konsolu kontrol edin veya sayfayı yenileyin.`);
     }
 }
 
@@ -86,20 +99,30 @@ async function analiziGuncelle() {
  * KPI kartlarını güncelle
  */
 function kpiGuncelle(data) {
-    document.getElementById('taze-kar').textContent = 
-        data.taze.netKar.toLocaleString('tr-TR', {maximumFractionDigits: 0}) + ' USD';
+    const tazeKarEl = document.getElementById('taze-kar');
+    if (tazeKarEl) {
+        tazeKarEl.textContent = 
+            data.taze.netKar.toLocaleString('tr-TR', {maximumFractionDigits: 0}) + ' USD';
+    }
     
-    document.getElementById('dondurulmus-kar').textContent = 
-        data.dondurulmus.netKar.toLocaleString('tr-TR', {maximumFractionDigits: 0}) + ' USD';
+    const dondurulmusKarEl = document.getElementById('dondurulmus-kar');
+    if (dondurulmusKarEl) {
+        dondurulmusKarEl.textContent = 
+            data.dondurulmus.netKar.toLocaleString('tr-TR', {maximumFractionDigits: 0}) + ' USD';
+    }
     
     const farkEl = document.getElementById('kar-farki');
-    const fark = data.karsilastirma.karFarki;
-    farkEl.textContent = (fark >= 0 ? '+' : '') + fark.toLocaleString('tr-TR', {maximumFractionDigits: 0}) + ' USD';
-    farkEl.style.color = fark >= 0 ? '#4299e1' : '#48bb78';
+    if (farkEl) {
+        const fark = data.karsilastirma.karFarki;
+        farkEl.textContent = (fark >= 0 ? '+' : '') + fark.toLocaleString('tr-TR', {maximumFractionDigits: 0}) + ' USD';
+        farkEl.style.color = fark >= 0 ? '#4299e1' : '#48bb78';
+    }
     
     const oneriEl = document.getElementById('onerilen-form');
-    oneriEl.textContent = data.karsilastirma.oneri;
-    oneriEl.style.color = data.karsilastirma.oneri === 'DONDURULMUŞ' ? '#4299e1' : '#48bb78';
+    if (oneriEl) {
+        oneriEl.textContent = data.karsilastirma.oneri;
+        oneriEl.style.color = data.karsilastirma.oneri === 'DONDURULMUŞ' ? '#4299e1' : '#48bb78';
+    }
 }
 
 /**
@@ -107,6 +130,10 @@ function kpiGuncelle(data) {
  */
 function tabloGuncelle(data) {
     const tbody = document.getElementById('karsilastirma-body');
+    if (!tbody) {
+        console.warn('karsilastirma-body elementi bulunamadı');
+        return;
+    }
     
     const satirlar = [
         {
@@ -183,6 +210,10 @@ function tabloGuncelle(data) {
  */
 function karGrafigiOlustur(data) {
     const ctx = document.getElementById('kar-chart');
+    if (!ctx) {
+        console.warn('kar-chart elementi bulunamadı');
+        return;
+    }
     
     if (karChart) karChart.destroy();
     
@@ -233,6 +264,10 @@ function karGrafigiOlustur(data) {
  */
 function maliyetGrafigiOlustur(data) {
     const ctx = document.getElementById('maliyet-chart');
+    if (!ctx) {
+        console.warn('maliyet-chart elementi bulunamadı');
+        return;
+    }
     
     if (maliyetChart) maliyetChart.destroy();
     
@@ -308,6 +343,10 @@ async function karEgrisiGuncelle() {
  */
 function karEgrisiGrafigiOlustur(egriVerisi) {
     const ctx = document.getElementById('egri-chart');
+    if (!ctx) {
+        console.warn('egri-chart elementi bulunamadı');
+        return;
+    }
     
     if (egriChart) egriChart.destroy();
     
@@ -391,6 +430,11 @@ function karEgrisiGrafigiOlustur(egriVerisi) {
  */
 function kararOzetiOlustur(data) {
     const ozetIcerik = document.getElementById('karar-ozeti-icerik');
+    if (!ozetIcerik) {
+        console.warn('karar-ozeti-icerik elementi bulunamadı');
+        return;
+    }
+    
     const miktar = data.miktar;
     const fark = data.karsilastirma.karFarki;
     const oneri = data.karsilastirma.oneri;

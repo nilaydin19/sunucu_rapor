@@ -688,7 +688,7 @@ async function loadSertifikaBubbleChart() {
             const canvasParent = ctx.parentElement;
             if (canvasParent) {
                 canvasParent.style.position = 'relative';
-                canvasParent.style.height = '300px';
+                canvasParent.style.height = '100px';
                 canvasParent.style.width = '100%';
             }
             
@@ -915,7 +915,7 @@ async function loadDepolamaFireChart() {
             const canvasParent = ctx.parentElement;
             if (canvasParent) {
                 canvasParent.style.position = 'relative';
-                canvasParent.style.height = '300px';
+                canvasParent.style.height = '100px';
                 canvasParent.style.width = '100%';
             }
             
@@ -1269,14 +1269,6 @@ async function loadSezonTakvimiChart() {
                 return '#60a5fa'; // Kış - Mavi
             });
             
-            // Canvas parent'ının yüksekliğini ayarla
-            const canvasParent = ctx.parentElement;
-            if (canvasParent) {
-                canvasParent.style.position = 'relative';
-                canvasParent.style.height = '300px';
-                canvasParent.style.width = '100%';
-            }
-            
             sezonTakvimiChart = new Chart(ctx, {
                 type: 'bar',
                 data: {
@@ -1286,13 +1278,13 @@ async function loadSezonTakvimiChart() {
                         data: sevkiyat,
                         backgroundColor: renkler,
                         borderColor: renkler.map(r => r),
-                        borderWidth: 2,
-                        borderRadius: 6
+                        borderWidth: 1,
+                        borderRadius: 4
                     }]
                 },
                 options: {
                     responsive: true,
-                    maintainAspectRatio: true,
+                    maintainAspectRatio: false,
                     aspectRatio: 2,
                     plugins: {
                         legend: {
@@ -1312,7 +1304,7 @@ async function loadSezonTakvimiChart() {
                     },
                     scales: {
                         x: {
-                            ticks: { color: '#a0aec0', font: { size: 11 } },
+                            ticks: { color: '#a0aec0', font: { size: 7 } },
                             grid: { color: 'rgba(255, 255, 255, 0.05)' }
                         },
                         y: {
@@ -1320,11 +1312,12 @@ async function loadSezonTakvimiChart() {
                                 display: true,
                                 text: 'Ton',
                                 color: '#a0aec0',
-                                font: { size: 12 }
+                                font: { size: 8 }
                             },
                             ticks: { 
                                 color: '#a0aec0',
-                                font: { size: 11 },
+                                font: { size: 7 },
+                                maxTicksLimit: 5,
                                 callback: function(value) {
                                     return value.toFixed(0);
                                 }
