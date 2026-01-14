@@ -112,13 +112,4 @@ Daha fazla endpoint `routers/routers.js` icinde bulunur.
 
 ## ER Diagram
 
-ER diyagram kaynagi Mermaid olarak verilmistir:
-
-- `docs/er_diagram.mmd`
-
-PNG/PDF olarak cikti almak icin:
-
-- Open https://mermaid.live
-- Dosya icerigini yapistir
-- PNG veya PDF olarak export et
 

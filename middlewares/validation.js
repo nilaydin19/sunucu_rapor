@@ -1,18 +1,10 @@
-/**
- * Veri Doğrulama Middleware
- * 
- * Request verilerini doğrular
- */
+
 
 const { sendError } = require('../utils/helpers');
 
-/**
- * ID parametresini doğrula
- * @param {Request} req - Express request
- * @param {Response} res - Express response
- * @param {Function} next - Express next
- * @param {string} id - ID değeri
- */
+
+
+ 
 function validateId(req, res, next, id) {
   const numId = parseInt(id);
   if (isNaN(numId) || numId <= 0) {
@@ -22,12 +14,9 @@ function validateId(req, res, next, id) {
   next();
 }
 
-/**
- * Sayfa numarası ve limit doğrulama
- * @param {Request} req - Express request
- * @param {Response} res - Express response
- * @param {Function} next - Express next
- */
+
+
+ 
 function validatePagination(req, res, next) {
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
@@ -45,12 +34,9 @@ function validatePagination(req, res, next) {
   next();
 }
 
-/**
- * Tarih aralığı doğrulama
- * @param {Request} req - Express request
- * @param {Response} res - Express response
- * @param {Function} next - Express next
- */
+
+ 
+ 
 function validateDateRange(req, res, next) {
   const { startDate, endDate } = req.query;
 
