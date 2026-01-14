@@ -1,21 +1,7 @@
-/**
- * Hata Yönetimi Middleware
- * 
- * Tüm hataları yakalar ve uygun formatta döner
- */
 
-/**
- * Hata yönetimi middleware
- * @param {Error} err - Hata objesi
- * @param {Request} req - Express request objesi
- * @param {Response} res - Express response objesi
- * @param {Function} next - Express next fonksiyonu
- */
+
 function errorHandler(err, req, res, next) {
-  console.error('❌ Hata:', err);
-
-  // MySQL hataları
-  if (err.code === 'ER_ACCESS_DENIED_ERROR') {
+  console.error('❌ Hata:', err);  if (err.code === 'ER_ACCESS_DENIED_ERROR') {
     return res.status(500).json({
       error: 'Veritabanı erişim hatası',
       message: 'Veritabanı kullanıcı adı veya şifresi hatalı',
@@ -37,10 +23,7 @@ function errorHandler(err, req, res, next) {
       message: err.message,
       code: err.code
     });
-  }
-
-  // Varsayılan hata
-  const statusCode = err.statusCode || 500;
+  }  const statusCode = err.statusCode || 500;
   const message = err.message || 'Sunucu hatası oluştu';
 
   res.status(statusCode).json({
@@ -50,9 +33,6 @@ function errorHandler(err, req, res, next) {
   });
 }
 
-/**
- * 404 Not Found handler
- */
 function notFoundHandler(req, res, next) {
   res.status(404).json({
     error: 'Sayfa bulunamadı',
@@ -65,5 +45,4 @@ module.exports = {
   errorHandler,
   notFoundHandler
 };
-
 

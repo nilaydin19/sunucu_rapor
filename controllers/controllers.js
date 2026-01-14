@@ -1,29 +1,15 @@
-/**
- * Controller Fonksiyonları
- * 
- * Tüm iş mantığı ve API endpoint handler'ları burada olacak
- * 
- * NOT: Bu dosya şu an boş bir template. Modüller geliştirildikçe doldurulacak.
- */
+
 
 const { pool } = require('../db/connection');
 const { sendResponse, sendError } = require('../utils/helpers');
 const { XMLParser } = require('fast-xml-parser');
+const KurService = require('../services/kur.service');
+const UretimAlaniService = require('../services/uretimAlani.service');
+const TedarikciSozlesmeService = require('../services/tedarikciSozlesme.service');
 
-/**
- * Kur Simülasyon Controller
- * @param {Request} req - Express request
- * @param {Response} res - Express response
- * 
- * Gelen parametreler:
- * - hedefKur: Gelecekteki kur tahmini (örn: 68.00)
- * - tahminiHacim_Ton: Tahmini üretim hacmi (ton cinsinden)
- */
 async function kurSimulasyonController(req, res) {
   try {
     const { hedefKur, tahminiHacim_Ton } = req.body;
-    
-    // Validasyon
     if (!hedefKur || isNaN(parseFloat(hedefKur))) {
       return res.status(400).json({
         success: false,
@@ -31,25 +17,14 @@ async function kurSimulasyonController(req, res) {
       });
     }
     
-    const hacim = tahminiHacim_Ton || 100; // Varsayılan 100 ton
-    
-    // Önce canlı kuru çek (API'den)
-    let canliKur = await alternatifKurCek();
-    
-    // Alternatif API başarısız olursa TCMB'yi dene
-    if (!canliKur || !canliKur.kur || canliKur.kur <= 0) {
-      canliKur = await tcmbKurCek();
-    }
+    const hacim = tahminiHacim_Ton || 100;
     
     let mevcutKurDegeri;
     let mevcutKurTarih;
-    
-    // Canlı kur başarılıysa onu kullan
     if (canliKur && canliKur.kur > 0) {
       mevcutKurDegeri = canliKur.kur;
       mevcutKurTarih = canliKur.tarih;
     } else {
-      // Canlı kur yoksa veritabanından al
       const [mevcutKur] = await pool.execute(
         'SELECT DolarKuru, Tarih FROM kur_tarihsel ORDER BY Tarih DESC LIMIT 1'
       );
@@ -65,8 +40,6 @@ async function kurSimulasyonController(req, res) {
       mevcutKurTarih = mevcutKur[0].Tarih;
     }
     const hedefKurDegeri = parseFloat(hedefKur);
-    
-    // sp_KurDuyarlilikAnalizi stored procedure'ını çağır
     let simulasyonKar = 0;
     let spVerileri = null;
     
@@ -76,15 +49,11 @@ async function kurSimulasyonController(req, res) {
         [hedefKurDegeri, hacim]
       );
       spVerileri = results[0] ? results[0][0] : null;
-      
-      // OUT parametresini al
       const [karResult] = await pool.execute('SELECT @simulasyonKar as simulasyonKar');
       simulasyonKar = karResult[0]?.simulasyonKar || 0;
     } catch (spError) {
       console.log('SP hatası, manuel hesaplama yapılıyor:', spError.message);
     }
-    
-    // Mevcut maliyet bilgisini al
     let mevcutMaliyetUSD = 0;
     try {
       const [maliyetBilgisi] = await pool.execute(
@@ -92,7 +61,6 @@ async function kurSimulasyonController(req, res) {
       );
       mevcutMaliyetUSD = parseFloat(maliyetBilgisi[0]?.toplamMaliyetUSD || 0);
     } catch (viewError) {
-      // View yoksa doğrudan tablolardan hesapla
       const [maliyetVerileri] = await pool.execute(
         'SELECT SUM(Maliyet_USD) as toplamMaliyet FROM uretim_alanlari'
       );
@@ -100,23 +68,15 @@ async function kurSimulasyonController(req, res) {
     }
     
     if (mevcutMaliyetUSD === 0) mevcutMaliyetUSD = 10000;
-    
-    // Mevcut maliyeti CANLI kura göre hesapla
     const mevcutMaliyetTL = mevcutMaliyetUSD * mevcutKurDegeri;
-    
-    // Yeni kur ile maliyet hesapla
     const yeniMaliyetTL = mevcutMaliyetUSD * hedefKurDegeri;
     const maliyetFarki = yeniMaliyetTL - mevcutMaliyetTL;
     const maliyetFarkiYuzde = mevcutMaliyetTL > 0 ? ((maliyetFarki / mevcutMaliyetTL) * 100) : 0;
-    
-    // SP'den kar gelmezse manuel hesapla
     if (simulasyonKar === 0) {
       const birimFiyatUSD = 5;
       const toplamSatisUSD = hacim * 1000 * birimFiyatUSD;
       simulasyonKar = toplamSatisUSD - mevcutMaliyetUSD;
     }
-    
-    // Sonuçları döndür
     res.json({
       success: true,
       data: {
@@ -157,12 +117,128 @@ async function kurSimulasyonController(req, res) {
   }
 }
 
-/**
- * Kur Riski - Dashboard Özet Verileri (Ana Sayfa için)
- */
+async function uretimAlanlariListeleController(req, res) {
+  try {
+    const rows = await UretimAlaniService.listAll();
+    res.json({ success: true, data: rows });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Uretim alanlari alinamadi', error: error.message });
+  }
+}
+
+async function uretimAlaniGetirController(req, res) {
+  try {
+    const id = parseInt(req.params.id);
+    if (!id || Number.isNaN(id)) {
+      return res.status(400).json({ success: false, message: 'Gecerli bir id giriniz' });
+    }
+
+    const row = await UretimAlaniService.getById(id);
+    res.json({ success: true, data: row });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ success: false, message: error.message, error: error.message });
+  }
+}
+
+async function uretimAlaniOlusturController(req, res) {
+  try {
+    const created = await UretimAlaniService.create(req.body || {});
+    res.status(201).json({ success: true, data: created });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ success: false, message: error.message, error: error.message });
+  }
+}
+
+async function uretimAlaniGuncelleController(req, res) {
+  try {
+    const id = parseInt(req.params.id);
+    if (!id || Number.isNaN(id)) {
+      return res.status(400).json({ success: false, message: 'Gecerli bir id giriniz' });
+    }
+
+    const updated = await UretimAlaniService.updateById(id, req.body || {});
+    res.json({ success: true, data: updated });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ success: false, message: error.message, error: error.message });
+  }
+}
+
+async function uretimAlaniSilController(req, res) {
+  try {
+    const id = parseInt(req.params.id);
+    if (!id || Number.isNaN(id)) {
+      return res.status(400).json({ success: false, message: 'Gecerli bir id giriniz' });
+    }
+
+    await UretimAlaniService.deleteById(id);
+    res.json({ success: true, message: 'Silindi' });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ success: false, message: error.message, error: error.message });
+  }
+}
+
+async function tedarikciSozlesmeleriListeleController(req, res) {
+  try {
+    const rows = await TedarikciSozlesmeService.listAll();
+    res.json({ success: true, data: rows });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Sozlesmeler alinamadi', error: error.message });
+  }
+}
+
+async function tedarikciSozlesmeGetirController(req, res) {
+  try {
+    const id = parseInt(req.params.id);
+    if (!id || Number.isNaN(id)) {
+      return res.status(400).json({ success: false, message: 'Gecerli bir id giriniz' });
+    }
+
+    const row = await TedarikciSozlesmeService.getById(id);
+    res.json({ success: true, data: row });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ success: false, message: error.message, error: error.message });
+  }
+}
+
+async function tedarikciSozlesmeOlusturController(req, res) {
+  try {
+    const created = await TedarikciSozlesmeService.create(req.body || {});
+    res.status(201).json({ success: true, data: created });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ success: false, message: error.message, error: error.message });
+  }
+}
+
+async function tedarikciSozlesmeGuncelleController(req, res) {
+  try {
+    const id = parseInt(req.params.id);
+    if (!id || Number.isNaN(id)) {
+      return res.status(400).json({ success: false, message: 'Gecerli bir id giriniz' });
+    }
+
+    const updated = await TedarikciSozlesmeService.updateById(id, req.body || {});
+    res.json({ success: true, data: updated });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ success: false, message: error.message, error: error.message });
+  }
+}
+
+async function tedarikciSozlesmeSilController(req, res) {
+  try {
+    const id = parseInt(req.params.id);
+    if (!id || Number.isNaN(id)) {
+      return res.status(400).json({ success: false, message: 'Gecerli bir id giriniz' });
+    }
+
+    await TedarikciSozlesmeService.deleteById(id);
+    res.json({ success: true, message: 'Silindi' });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ success: false, message: error.message, error: error.message });
+  }
+}
+
 async function kurRiskiDashboardController(req, res) {
   try {
-    // Son 12 ayın aylık ortalamaları
     const [aylikKur] = await pool.execute(`
       SELECT 
         DATE_FORMAT(Tarih, '%Y-%m') as Ay,
@@ -174,16 +250,12 @@ async function kurRiskiDashboardController(req, res) {
       GROUP BY DATE_FORMAT(Tarih, '%Y-%m')
       ORDER BY Ay ASC
     `);
-
-    // Son 30 günün günlük verileri
     const [gunlukKur] = await pool.execute(`
       SELECT DolarKuru, Tarih
       FROM kur_tarihsel
       WHERE Tarih >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
       ORDER BY Tarih ASC
     `);
-
-    // İstatistikler
     const [stats] = await pool.execute(`
       SELECT 
         AVG(DolarKuru) as Ortalama,
@@ -193,8 +265,6 @@ async function kurRiskiDashboardController(req, res) {
       FROM kur_tarihsel
       WHERE Tarih >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
     `);
-
-    // Aylık değişim
     const [degisim] = await pool.execute(`
       SELECT 
         (SELECT AVG(DolarKuru) FROM kur_tarihsel 
@@ -206,8 +276,6 @@ async function kurRiskiDashboardController(req, res) {
     const buAy = parseFloat(degisim[0]?.BuAy) || 0;
     const gecenAy = parseFloat(degisim[0]?.GecenAy) || 0;
     const degisimYuzde = gecenAy > 0 ? ((buAy - gecenAy) / gecenAy) * 100 : 0;
-
-    // Mevcut kur
     const [mevcutKur] = await pool.execute(`
       SELECT DolarKuru, Tarih
       FROM kur_tarihsel
@@ -255,13 +323,8 @@ async function kurRiskiDashboardController(req, res) {
   }
 }
 
-/**
- * Alternatif API'den canlı dolar kurunu çek (exchangerate-api.com)
- * @returns {Promise<{kur: number, tarih: Date}|null>}
- */
 async function alternatifKurCek() {
   try {
-    // Ücretsiz API - USD/TRY kuru
     const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD', {
       signal: AbortSignal.timeout(5000)
     });
@@ -271,8 +334,6 @@ async function alternatifKurCek() {
     }
     
     const data = await response.json();
-    
-    // TRY kuru
     const tryRate = data.rates?.TRY;
     
     if (!tryRate || isNaN(parseFloat(tryRate))) {
@@ -290,13 +351,8 @@ async function alternatifKurCek() {
   }
 }
 
-/**
- * TCMB API'sinden canlı dolar kurunu çek
- * @returns {Promise<{kur: number, tarih: Date}|null>}
- */
 async function tcmbKurCek() {
   try {
-    // Timeout ile fetch (10 saniye)
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
     
@@ -327,9 +383,6 @@ async function tcmbKurCek() {
     });
     
     const result = parser.parse(xmlText);
-    
-    // TCMB XML yapısı: Tarih_Date > Currency > ForexBuying
-    // USD için Currency[@_Kod="USD"]
     const tarihDate = result.Tarih_Date;
     if (!tarihDate) {
       throw new Error('TCMB XML yapısı: Tarih_Date bulunamadı');
@@ -338,13 +391,9 @@ async function tcmbKurCek() {
     if (!tarihDate.Currency) {
       throw new Error('TCMB XML yapısı: Currency bulunamadı');
     }
-    
-    // Currency bir array olabilir veya tek obje
     const currencies = Array.isArray(tarihDate.Currency) 
       ? tarihDate.Currency 
       : [tarihDate.Currency];
-    
-    // USD'yi bul
     const usdCurrency = currencies.find(c => {
       const kod = c['@_Kod'] || c['@_CurrencyCode'] || c['Kod'];
       return kod === 'USD' || kod === 'US Dollar';
@@ -353,8 +402,6 @@ async function tcmbKurCek() {
     if (!usdCurrency) {
       throw new Error('USD kuru bulunamadı - Currency listesinde yok');
     }
-    
-    // ForexBuying veya BanknoteBuying kullan
     const kurDegeri = usdCurrency.ForexBuying || usdCurrency.BanknoteBuying || usdCurrency['ForexBuying'];
     
     if (!kurDegeri || isNaN(parseFloat(kurDegeri))) {
@@ -385,49 +432,15 @@ async function tcmbKurCek() {
   }
 }
 
-/**
- * Canlı Dolar Kuru Getir
- * Önce TCMB API'sinden çeker, başarısız olursa veritabanından alır
- */
 async function canliKurGetirController(req, res) {
   try {
-    // Önce alternatif API'den çek (daha hızlı ve güvenilir)
-    let canliKur = await alternatifKurCek();
-    
-    // Alternatif API başarısız olursa TCMB'yi dene
-    if (!canliKur || !canliKur.kur || canliKur.kur <= 0) {
-      console.log('Alternatif API başarısız, TCMB deneniyor...');
-      canliKur = await tcmbKurCek();
-    }
+    let canliKur = await KurService.getLiveUsdTryWithFallback();
     
     if (canliKur && canliKur.kur > 0) {
-      // Çekilen kuru veritabanına kaydet (günlük güncelleme için)
       try {
-        const bugun = new Date();
-        bugun.setHours(0, 0, 0, 0);
-        
-        // Bugünün kaydı var mı kontrol et
-        const [mevcutKayit] = await pool.execute(
-          'SELECT KurID FROM kur_tarihsel WHERE DATE(Tarih) = DATE(?)',
-          [bugun]
-        );
-        
-        if (mevcutKayit.length === 0) {
-          // Bugünün kaydı yoksa ekle
-          await pool.execute(
-            'INSERT INTO kur_tarihsel (DolarKuru, Tarih) VALUES (?, ?)',
-            [canliKur.kur, canliKur.tarih]
-          );
-        } else {
-          // Bugünün kaydı varsa güncelle
-          await pool.execute(
-            'UPDATE kur_tarihsel SET DolarKuru = ? WHERE DATE(Tarih) = DATE(?)',
-            [canliKur.kur, bugun]
-          );
-        }
+        await KurService.persistDailyRateIfPossible(canliKur);
       } catch (dbError) {
         console.error('Kur veritabanına kaydedilemedi:', dbError.message);
-        // Hata olsa bile API'den gelen kuru döndür
       }
       
       return res.json({
@@ -439,8 +452,6 @@ async function canliKurGetirController(req, res) {
         }
       });
     }
-    
-    // TCMB API başarısız olduysa veritabanından en son kuru al
     console.log('TCMB API başarısız, veritabanından kur çekiliyor...');
     const [kurBilgisi] = await pool.execute(
       'SELECT DolarKuru, Tarih FROM kur_tarihsel ORDER BY Tarih DESC LIMIT 1'
@@ -457,13 +468,11 @@ async function canliKurGetirController(req, res) {
         }
       });
     }
-    
-    // Hiçbir kaynak yoksa varsayılan değer
     console.log('Veritabanında kur bulunamadı, varsayılan değer kullanılıyor');
     res.json({
       success: true,
       data: {
-        kur: 42.71, // Güncel yaklaşık değer
+        kur: 42.71,
         tarih: new Date(),
         kaynak: 'varsayilan',
         uyari: 'Canlı kur alınamadı, lütfen daha sonra tekrar deneyin'
@@ -481,40 +490,28 @@ async function canliKurGetirController(req, res) {
   }
 }
 
-/**
- * Tüm iller için talep yoğunluk haritası verilerini getir
- */
 async function talepYogunlukHaritasiController(req, res) {
   try {
-    // Mevsim ve ay parametrelerini al (opsiyonel)
     const { mevsim, ay } = req.query;
     
     let query = 'SELECT * FROM V_TalepYoğunlukHaritası';
     let params = [];
-    
-    // Eğer mevsim veya ay filtresi varsa, mevsimsel view kullan
     if (mevsim || ay) {
       query = 'SELECT * FROM V_MevsimselTalepYogunlukHaritasi WHERE 1=1';
-      
-      // Ay filtresi varsa, mevsim filtresini göz ardı et (ay daha spesifik)
       if (ay) {
         query += ' AND Ay = ?';
         params.push(parseInt(ay));
       } else if (mevsim) {
-        // Sadece mevsim filtresi varsa
         query += ' AND Mevsim = ?';
         params.push(mevsim.toUpperCase());
       }
       
       query += ' ORDER BY IlID, Ay';
     } else {
-      // Varsayılan: Tüm ayların ortalaması
       query += ' ORDER BY TalepSkoru DESC';
     }
     
     const [iller] = await pool.execute(query, params);
-    
-    // Filtre açıklaması oluştur
     let filtreAciklama = 'Tüm ayların ortalaması';
     if (ay) {
       const ayIsimleri = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 
@@ -528,7 +525,7 @@ async function talepYogunlukHaritasiController(req, res) {
       success: true,
       data: iller,
       filtre: {
-        mevsim: ay ? null : (mevsim || null), // Ay seçilmişse mevsim null
+        mevsim: ay ? null : (mevsim || null),
         ay: ay || null,
         aciklama: filtreAciklama
       }
@@ -543,11 +540,6 @@ async function talepYogunlukHaritasiController(req, res) {
   }
 }
 
-/**
- * İl bazlı optimal fiyat hesaplama
- * @param {Request} req - Express request
- * @param {Response} res - Express response
- */
 async function fiyatOptimizasyonController(req, res) {
   try {
     console.log('fiyatOptimizasyonController çağrıldı:', { params: req.params, query: req.query, body: req.body });
@@ -565,40 +557,30 @@ async function fiyatOptimizasyonController(req, res) {
     }
     
     const urunTip = urunTipID || 'TAZE';
-    
-    // Ay parametresini belirle (mevsim veya ay filtresinden)
     let ayParametresi = null;
     if (ay) {
       ayParametresi = parseInt(ay);
     } else if (mevsim) {
-      // Mevsim seçilmişse, o mevsimin ortanca ayını kullan
       if (mevsim.toUpperCase() === 'KIŞ') {
-        ayParametresi = 1; // Ocak
+        ayParametresi = 1;
       } else if (mevsim.toUpperCase() === 'İLKBAHAR') {
-        ayParametresi = 4; // Nisan
+        ayParametresi = 4;
       } else if (mevsim.toUpperCase() === 'YAZ') {
-        ayParametresi = 7; // Temmuz
+        ayParametresi = 7;
       } else if (mevsim.toUpperCase() === 'SONBAHAR') {
-        ayParametresi = 10; // Ekim
+        ayParametresi = 10;
       }
     }
-    
-    // sp_OptimalFiyatHesapla stored procedure'ını çağır (mevsimsel versiyon)
-    // OUT parametreleri için aynı connection kullanmak zorundayız
     let optimalFiyatMin = 0;
     let optimalFiyatMax = 0;
     let onerilenFiyat = 0;
     
     const connection = await pool.getConnection();
     try {
-      // Stored procedure'ı çağır (aynı connection)
-      // Promise pool'dan gelen connection'lar için query() kullanıyoruz
       await connection.query(
         'CALL sp_OptimalFiyatHesapla(?, ?, ?, @OptimalFiyatMin, @OptimalFiyatMax, @OnerilenFiyat)',
         [parseInt(ilId), urunTip, ayParametresi]
       );
-      
-      // OUT parametrelerini al (aynı connection üzerinden)
       const [outParams] = await connection.query(
         'SELECT @OptimalFiyatMin as OptimalFiyatMin, @OptimalFiyatMax as OptimalFiyatMax, @OnerilenFiyat as OnerilenFiyat'
       );
@@ -626,13 +608,10 @@ async function fiyatOptimizasyonController(req, res) {
     } finally {
       connection.release();
     }
-    
-    // Mevsimsel veri mi yoksa ortalama mı?
     let ilBilgisi;
     let talepVerileri = [];
     
     if (mevsim || ay) {
-      // Mevsimsel view kullan
       let query = 'SELECT * FROM V_MevsimselTalepYogunlukHaritasi WHERE IlID = ?';
       const params = [ilId];
       
@@ -651,12 +630,9 @@ async function fiyatOptimizasyonController(req, res) {
       const [mevsimselVeri] = await pool.execute(query, params);
       
       if (mevsimselVeri.length > 0) {
-        // Mevsimsel verileri kullan
         const ortalamaTalep = mevsimselVeri.reduce((sum, v) => sum + parseFloat(v.Talep_Ton || 0), 0) / mevsimselVeri.length;
         const ortalamaFiyat = mevsimselVeri.reduce((sum, v) => sum + parseFloat(v.HalFiyat_TL || 0), 0) / mevsimselVeri.length;
         const ortalamaSkor = mevsimselVeri.reduce((sum, v) => sum + parseFloat(v.TalepSkoru || 0), 0) / mevsimselVeri.length;
-        
-        // En yüksek talep yoğunluğunu bul
         const enYuksekYogunluk = mevsimselVeri.reduce((max, v) => {
           const skor = parseFloat(v.TalepSkoru || 0);
           return skor > max.skor ? { yogunluk: v.TalepYogunlugu, skor: skor } : max;
@@ -671,8 +647,6 @@ async function fiyatOptimizasyonController(req, res) {
           OrtalamaTalep_Ton: ortalamaTalep,
           OrtalamaHalFiyat_TL: ortalamaFiyat
         }];
-        
-        // Her zaman tüm ayları göster (grafik için - filtreleme frontend'de yapılacak)
         const [tumAylar] = await pool.execute(
           'SELECT Ay, Talep_Ton, HalFiyat_TL FROM V_MevsimselTalepYogunlukHaritasi WHERE IlID = ? ORDER BY Ay',
           [ilId]
@@ -680,15 +654,11 @@ async function fiyatOptimizasyonController(req, res) {
         talepVerileri = tumAylar;
       }
     }
-    
-    // Eğer mevsimsel veri yoksa, ortalama kullan
     if (!ilBilgisi || ilBilgisi.length === 0) {
       [ilBilgisi] = await pool.execute(
         'SELECT * FROM V_TalepYoğunlukHaritası WHERE IlID = ?',
         [ilId]
       );
-      
-      // Tüm ayların verilerini al (grafik için)
       const [tumAylar] = await pool.execute(
         'SELECT Ay, Talep_Ton, HalFiyat_TL FROM V_MevsimselTalepYogunlukHaritasi WHERE IlID = ? ORDER BY Ay',
         [ilId]
@@ -702,8 +672,6 @@ async function fiyatOptimizasyonController(req, res) {
         message: 'İl bulunamadı'
       });
     }
-    
-    // Kar marjı hesapla
     const ortalamaHalFiyat = parseFloat(ilBilgisi[0].OrtalamaHalFiyat_TL || 0);
     const karMarjiYuzde = ortalamaHalFiyat > 0 
       ? ((onerilenFiyat - (optimalFiyatMin + optimalFiyatMax) / 2) / ortalamaHalFiyat) * 100
@@ -728,7 +696,6 @@ async function fiyatOptimizasyonController(req, res) {
           karMarjiYuzde: karMarjiYuzde
         },
         talepTrendi: talepVerileri && talepVerileri.length > 0 ? talepVerileri.map(v => {
-          // Veritabanından gelen format: Ay, Talep_Ton, HalFiyat_TL
           const ay = v.Ay !== undefined && v.Ay !== null ? parseInt(v.Ay) : null;
           const talep = parseFloat(v.Talep_Ton !== undefined && v.Talep_Ton !== null ? v.Talep_Ton : 0);
           const fiyat = parseFloat(v.HalFiyat_TL !== undefined && v.HalFiyat_TL !== null ? v.HalFiyat_TL : 0);
@@ -758,15 +725,6 @@ async function fiyatOptimizasyonController(req, res) {
   }
 }
 
-// Diğer controller fonksiyonları buraya eklenecek...
-
-/**
- * Vergi Optimizasyonu Modülü
- */
-
-/**
- * Vergi tiplerini getir
- */
 async function vergiTipleriController(req, res) {
   try {
     const [vergiTipleri] = await pool.execute(
@@ -787,12 +745,8 @@ async function vergiTipleriController(req, res) {
   }
 }
 
-/**
- * Mevcut vergi oranlarını getir
- */
 async function mevcutVergiOranlariController(req, res) {
   try {
-    // Her vergi tipi için en güncel oranı al (her vergi tipi için sadece bir kayıt)
     const [oranlar] = await pool.execute(
       `SELECT 
         mv.VergiID,
@@ -825,9 +779,6 @@ async function mevcutVergiOranlariController(req, res) {
   }
 }
 
-/**
- * Vergi simülasyonu çalıştır
- */
 async function vergiSimulasyonController(req, res) {
   try {
     const { vergiTipID, yeniOran } = req.body;
@@ -854,8 +805,6 @@ async function vergiSimulasyonController(req, res) {
         message: 'Oran 0 ile 1 arasında olmalıdır (örn: 0.25 = %25)'
       });
     }
-    
-    // Stored procedure'ı çağır
     const connection = await pool.getConnection();
     let eskiToplamMaliyet = 0;
     let yeniToplamMaliyet = 0;
@@ -882,8 +831,6 @@ async function vergiSimulasyonController(req, res) {
       eskiNetKar = parseFloat(outParams[0].EskiNetKar || 0);
       yeniNetKar = parseFloat(outParams[0].YeniNetKar || 0);
       karMarjiDegisimi = parseFloat(outParams[0].KarMarjiDegisimi || 0);
-      
-      // Vergi tipi bilgisini al
       const [vergiTipi] = await pool.execute(
         'SELECT * FROM vergi_tipi WHERE VergiTipID = ?',
         [parseInt(vergiTipID)]
@@ -926,32 +873,20 @@ async function vergiSimulasyonController(req, res) {
   }
 }
 
-/**
- * Pazar Önceliklendirme Controller
- * Tüm ülkeler için pazar cazibesi skorunu hesaplar ve döner
- */
 async function pazarOnceliklendirmeController(req, res) {
   try {
-    // Tüm ülkeleri al
     const [ulkeler] = await pool.execute('SELECT * FROM ulkeler ORDER BY UlkeAdi');
     
     const pazarVerileri = [];
-    
-    // Her ülke için verileri topla
     for (const ulke of ulkeler) {
-      // Talep verisi
       const [talepVerileri] = await pool.execute(
         'SELECT AVG(Talep_Ton) AS OrtalamaTalep, MAX(Talep_Ton) AS MaksimumTalep, MIN(Talep_Ton) AS MinimumTalep FROM pazar_talep_verileri WHERE UlkeAdi = ?',
         [ulke.UlkeAdi]
       );
-      
-      // Risk ve ekonomi verisi (en güncel)
       const [ekonomiVerileri] = await pool.execute(
         'SELECT RiskSkoru, IthalatHacmi_Ton, IhracatOrani_Yuzde FROM ulke_ekonomi_tarihsel WHERE UlkeID = ? ORDER BY Yil DESC LIMIT 1',
         [ulke.UlkeID]
       );
-      
-      // Lojistik maliyetleri (en düşük maliyet)
       const [lojistikVerileri] = await pool.execute(
         'SELECT MIN(BirimMaliyet_USD) AS MinMaliyet, AVG(BirimMaliyet_USD) AS OrtMaliyet, MIN(Sure_Gun) AS MinSure FROM lojistik_maliyetleri WHERE UlkeID = ?',
         [ulke.UlkeID]
@@ -961,22 +896,16 @@ async function pazarOnceliklendirmeController(req, res) {
       const riskSkoru = ekonomiVerileri[0]?.RiskSkoru || 5.0;
       const ithalatHacmi = ekonomiVerileri[0]?.IthalatHacmi_Ton || 0;
       const lojistikMaliyet = lojistikVerileri[0]?.MinMaliyet || 500.0;
-      
-      // Pazar cazibesi skoru hesapla
       const pazarCazibesiSkoru = (talep / 100.0) * (10.0 - riskSkoru) / (lojistikMaliyet / 100.0);
-      
-      // Öncelik seviyesi belirle (skorlar genelde 1-30 arasında)
       let oncelikSeviyesi = 'DÜŞÜK';
-      let oncelikRenk = '#e53e3e'; // Kırmızı
+      let oncelikRenk = '#e53e3e';
       if (pazarCazibesiSkoru >= 12) {
         oncelikSeviyesi = 'YÜKSEK';
-        oncelikRenk = '#38a169'; // Yeşil
+        oncelikRenk = '#38a169';
       } else if (pazarCazibesiSkoru >= 5) {
         oncelikSeviyesi = 'ORTA';
-        oncelikRenk = '#f6ad55'; // Sarı
+        oncelikRenk = '#f6ad55';
       }
-      
-      // Ülke koordinatları (basit bir mapping - gerçekte API'den alınabilir)
       const ulkeKoordinatlari = {
         'Türkiye': [39.0, 35.0],
         'Almanya': [51.0, 9.0],
@@ -1020,11 +949,7 @@ async function pazarOnceliklendirmeController(req, res) {
         }
       });
     }
-    
-    // Skora göre sırala (yüksekten düşüğe)
     pazarVerileri.sort((a, b) => b.pazarCazibesiSkoru - a.pazarCazibesiSkoru);
-    
-    // Toplam istatistikler
     const toplamTalep = pazarVerileri.reduce((sum, p) => sum + p.talep, 0);
     const ortalamaRisk = pazarVerileri.reduce((sum, p) => sum + p.riskSkoru, 0) / pazarVerileri.length;
     const ortalamaLojistik = pazarVerileri.reduce((sum, p) => sum + p.lojistikMaliyet, 0) / pazarVerileri.length;
@@ -1051,10 +976,6 @@ async function pazarOnceliklendirmeController(req, res) {
   }
 }
 
-/**
- * Pazar Detay Controller
- * Tek bir ülke için detaylı analiz döner (stored procedure kullanarak)
- */
 async function pazarDetayController(req, res) {
   try {
     const { ulkeId } = req.params;
@@ -1068,18 +989,13 @@ async function pazarDetayController(req, res) {
     
     const connection = await pool.getConnection();
     try {
-      // Stored procedure'ı çağır
       await connection.query(
         'CALL sp_UlkeGirisKarari(?, @p_GirisOnerisi, @p_GirisSkoru, @p_Gerekce)',
         [parseInt(ulkeId)]
       );
-      
-      // OUT parametrelerini al
       const [outParams] = await connection.query(
         'SELECT @p_GirisOnerisi as GirisOnerisi, @p_GirisSkoru as GirisSkoru, @p_Gerekce as Gerekce'
       );
-      
-      // Ülke bilgilerini al
       const [ulkeBilgisi] = await connection.execute(
         'SELECT * FROM ulkeler WHERE UlkeID = ?',
         [ulkeId]
@@ -1091,8 +1007,6 @@ async function pazarDetayController(req, res) {
           message: 'Ülke bulunamadı'
         });
       }
-      
-      // Detaylı verileri al
       const [talepVerileri] = await connection.execute(
         'SELECT * FROM pazar_talep_verileri WHERE UlkeAdi = ? ORDER BY Yil DESC',
         [ulkeBilgisi[0].UlkeAdi]
@@ -1135,10 +1049,6 @@ async function pazarDetayController(req, res) {
   }
 }
 
-/**
- * Sözleşmeleri Listele Controller
- * Tüm erken sözleşmeleri getirir
- */
 async function sozlesmeleriListeleController(req, res) {
   try {
     const [sozlesmeler] = await pool.execute(
@@ -1175,10 +1085,6 @@ async function sozlesmeleriListeleController(req, res) {
   }
 }
 
-/**
- * Sözleşme Finansman Analizi Controller
- * Tek bir sözleşme için detaylı finansal analiz
- */
 async function sozlesmeFinansmanController(req, res) {
   try {
     const { sozlesmeId } = req.params;
@@ -1189,8 +1095,6 @@ async function sozlesmeFinansmanController(req, res) {
         message: 'Geçerli bir sözleşme ID giriniz'
       });
     }
-    
-    // Sözleşme bilgilerini al
     const [sozlesmeler] = await pool.execute(
       `SELECT 
         ts.*,
@@ -1212,24 +1116,18 @@ async function sozlesmeFinansmanController(req, res) {
     }
     
     const sozlesme = sozlesmeler[0];
-    
-    // Güncel kur
     const [kurVerileri] = await pool.execute(
       'SELECT DolarKuru FROM kur_tarihsel ORDER BY Tarih DESC LIMIT 1'
     );
     const guncelKur = kurVerileri[0]?.DolarKuru || 35.0;
-    
-    // Ortalama piyasa fiyatı (USD)
     const [piyasaFiyati] = await pool.execute(
       'SELECT AVG(TahminiSatisFiyat_USD) AS OrtalamaFiyat FROM isleme_ve_lojistik_maliyetleri WHERE UrunTuru = "TAZE"'
     );
     const ortalamaPiyasaFiyati = parseFloat(piyasaFiyati[0]?.OrtalamaFiyat) || 3.0;
-    
-    // Hesaplamalar
     const sabitlenenFiyat = parseFloat(sozlesme.BirimFiyat_USD) || 0;
     const kapasite = parseFloat(sozlesme.MevcutKapasite_Ton) || 0;
     const avansFaizOrani = parseFloat(sozlesme.AvansMaliyeti_Faiz) || 0;
-    const hacim = kapasite * 1000; // Ton to KG
+    const hacim = kapasite * 1000;
     
     const sabitlenenToplamGelir = sabitlenenFiyat * hacim;
     const piyasaToplamGelir = ortalamaPiyasaFiyati * hacim;
@@ -1239,11 +1137,7 @@ async function sozlesmeFinansmanController(req, res) {
     const roi = sabitlenenToplamGelir > 0 
       ? ((netKarZarar / sabitlenenToplamGelir) * 100) 
       : 0;
-    
-    // Break-even hesaplama (netKarZarar = 0 olan piyasa fiyatı)
     const breakEvenFiyat = sabitlenenFiyat + (sabitlenenFiyat * avansFaizOrani);
-    
-    // Risk senaryoları
     const riskSenaryolari = [-30, -20, -10, 0, 10, 20, 30].map(degisim => {
       const senaryoPiyasaFiyati = ortalamaPiyasaFiyati * (1 + degisim / 100);
       const senaryoGelir = senaryoPiyasaFiyati * hacim;
@@ -1297,10 +1191,6 @@ async function sozlesmeFinansmanController(req, res) {
   }
 }
 
-/**
- * Sözleşme Mevsimsel Analiz Controller
- * 12 aylık mevsimsel karlılık trendi
- */
 async function sozlesmeMevsimselAnalizController(req, res) {
   try {
     const { sozlesmeId } = req.params;
@@ -1311,8 +1201,6 @@ async function sozlesmeMevsimselAnalizController(req, res) {
         message: 'Geçerli bir sözleşme ID giriniz'
       });
     }
-    
-    // Sözleşme bilgilerini al
     const [sozlesmeler] = await pool.execute(
       `SELECT 
         ts.*,
@@ -1331,14 +1219,10 @@ async function sozlesmeMevsimselAnalizController(req, res) {
     }
     
     const sozlesme = sozlesmeler[0];
-    
-    // Güncel kur
     const [kurVerileri] = await pool.execute(
       'SELECT DolarKuru FROM kur_tarihsel ORDER BY Tarih DESC LIMIT 1'
     );
     const guncelKur = kurVerileri[0]?.DolarKuru || 35.0;
-    
-    // Mevsimsel fiyat verilerini al (ortalama hal fiyatları - TL cinsinden)
     const [mevsimselFiyatlar] = await pool.execute(
       `SELECT 
         Ay,
@@ -1347,29 +1231,17 @@ async function sozlesmeMevsimselAnalizController(req, res) {
       GROUP BY Ay
       ORDER BY Ay`
     );
-    
-    // Sözleşme değerleri
     const sabitlenenFiyat = parseFloat(sozlesme.BirimFiyat_USD) || 0;
     const kapasite = parseFloat(sozlesme.MevcutKapasite_Ton) || 0;
     const avansFaizOrani = parseFloat(sozlesme.AvansMaliyeti_Faiz) || 0;
-    const hacim = kapasite * 1000; // Ton to KG
-    
-    // 12 aylık analiz
-    const aylikAnaliz = [];
+    const hacim = kapasite * 1000;
     const ayIsimleri = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 
                         'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
     
     for (let ay = 1; ay <= 12; ay++) {
-      // Bu ayın ortalama hal fiyatını bul (TL)
       const mevsimselFiyat = mevsimselFiyatlar.find(f => f.Ay === ay);
       const halFiyatTL = parseFloat(mevsimselFiyat?.OrtalamaHalFiyat_TL) || 120.0;
-      
-      // TL'yi USD'ye çevir (ortalama satış fiyatı tahmini)
-      // Hal fiyatı genelde düşük, satış fiyatı daha yüksek
-      // Basit bir dönüşüm: Hal fiyatı / kur * 1.2 (marj)
       const tahminiPiyasaFiyati_USD = (halFiyatTL / guncelKur) * 1.2;
-      
-      // Hesaplamalar
       const sabitlenenGelir = sabitlenenFiyat * hacim;
       const piyasaGeliri = tahminiPiyasaFiyati_USD * hacim;
       const avansMaliyeti = sabitlenenGelir * avansFaizOrani;
@@ -1377,8 +1249,6 @@ async function sozlesmeMevsimselAnalizController(req, res) {
       const karlilikYuzde = sabitlenenGelir > 0 
         ? ((netKarZarar / sabitlenenGelir) * 100) 
         : 0;
-      
-      // Mevsim belirleme
       let mevsim = 'NORMAL';
       if (ay === 12 || ay === 1 || ay === 2) mevsim = 'KIŞ';
       else if (ay >= 3 && ay <= 5) mevsim = 'İLKBAHAR';
@@ -1423,13 +1293,8 @@ async function sozlesmeMevsimselAnalizController(req, res) {
   }
 }
 
-/**
- * Talep Artış Trendi Controller
- * Geçmiş yıllık talep trendi ve artış oranlarını hesaplar
- */
 async function talepArtisTrendiController(req, res) {
   try {
-    // Yıllık toplam talep hesapla (2021-2025)
     const [yillikToplam] = await pool.execute(
       `SELECT 
         Yil,
@@ -1439,8 +1304,6 @@ async function talepArtisTrendiController(req, res) {
       GROUP BY Yil
       ORDER BY Yil ASC`
     );
-    
-    // Artış oranlarını hesapla
     const trendVerileri = [];
     let oncekiTalep = null;
     
@@ -1461,8 +1324,6 @@ async function talepArtisTrendiController(req, res) {
       
       oncekiTalep = toplamTalep;
     });
-    
-    // Ortalama artış oranı hesapla (2022-2025 arası)
     const artisOranlari = trendVerileri
       .filter(t => t.yil >= 2022 && t.artisOrani !== 0)
       .map(t => t.artisOrani);
@@ -1470,8 +1331,6 @@ async function talepArtisTrendiController(req, res) {
     const ortalamaArtis = artisOranlari.length > 0
       ? artisOranlari.reduce((sum, val) => sum + val, 0) / artisOranlari.length
       : 0;
-    
-    // Son yıl artış oranı
     const sonYilArtis = trendVerileri[trendVerileri.length - 1]?.artisOrani || 0;
     
     res.json({
@@ -1493,16 +1352,10 @@ async function talepArtisTrendiController(req, res) {
   }
 }
 
-/**
- * Talep Tahmin Controller
- * X ay sonra tahmini talep hesaplar (trend bazlı)
- */
 async function talepTahminController(req, res) {
   try {
     const { ay } = req.params;
     const tahminSuresi = parseInt(ay) || 6;
-    
-    // Geçmiş trend verilerini al
     const [yillikToplam] = await pool.execute(
       `SELECT 
         Yil,
@@ -1512,8 +1365,6 @@ async function talepTahminController(req, res) {
       GROUP BY Yil
       ORDER BY Yil ASC`
     );
-    
-    // Artış oranlarını hesapla
     const artisOranlari = [];
     let oncekiTalep = null;
     
@@ -1525,19 +1376,11 @@ async function talepTahminController(req, res) {
       }
       oncekiTalep = toplamTalep;
     });
-    
-    // Ortalama artış oranı
     const ortalamaArtis = artisOranlari.length > 0
       ? artisOranlari.reduce((sum, val) => sum + val, 0) / artisOranlari.length
       : 0;
-    
-    // Mevcut toplam talep (2025)
     const mevcutTalep = parseFloat(yillikToplam[yillikToplam.length - 1]?.ToplamTalep) || 0;
-    
-    // Tahmin hesapla (linear projection)
     const tahminiTalep = mevcutTalep * (1 + (ortalamaArtis / 100) * (tahminSuresi / 12));
-    
-    // Gelecek aylar için detaylı tahmin (6 ay için)
     const gelecekAylar = [];
     const ayIsimleri = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 
                        'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -1572,22 +1415,14 @@ async function talepTahminController(req, res) {
   }
 }
 
-/**
- * Üretim Artışı Controller
- * Gerekli üretim artışını hesaplar
- */
 async function uretimArtisiController(req, res) {
   try {
     const { tahminSuresi } = req.query;
     const ay = parseInt(tahminSuresi) || 6;
-    
-    // Mevcut kapasite toplamı
     const [kapasiteVerileri] = await pool.execute(
       'SELECT SUM(MevcutKapasite_Ton) AS ToplamKapasite FROM uretim_alanlari'
     );
     const mevcutKapasite = parseFloat(kapasiteVerileri[0]?.ToplamKapasite) || 0;
-    
-    // Talep tahmini al
     const [yillikToplam] = await pool.execute(
       `SELECT 
         Yil,
@@ -1597,8 +1432,6 @@ async function uretimArtisiController(req, res) {
       GROUP BY Yil
       ORDER BY Yil ASC`
     );
-    
-    // Artış oranı hesapla
     const artisOranlari = [];
     let oncekiTalep = null;
     
@@ -1617,8 +1450,6 @@ async function uretimArtisiController(req, res) {
     
     const mevcutTalep = parseFloat(yillikToplam[yillikToplam.length - 1]?.ToplamTalep) || 0;
     const tahminiTalep = mevcutTalep * (1 + (ortalamaArtis / 100) * (ay / 12));
-    
-    // Gerekli artış
     const gerekliArtis = Math.max(0, tahminiTalep - mevcutKapasite);
     const kapasiteYeterlilik = mevcutKapasite > 0 
       ? (tahminiTalep / mevcutKapasite) * 100 
@@ -1645,10 +1476,6 @@ async function uretimArtisiController(req, res) {
   }
 }
 
-/**
- * Yeni Ülke Senaryosu Controller
- * Seçilen ülke(ler) için ek kapasite ihtiyacını hesaplar
- */
 async function yeniUlkeSenaryoController(req, res) {
   try {
     const { ulkeIds, tahminSuresi } = req.body;
@@ -1660,15 +1487,11 @@ async function yeniUlkeSenaryoController(req, res) {
         message: 'En az bir ülke seçmelisiniz'
       });
     }
-    
-    // Ülke isimlerini al
     const placeholders = ulkeIds.map(() => '?').join(',');
     const [ulkeler] = await pool.execute(
       `SELECT UlkeID, UlkeAdi FROM ulkeler WHERE UlkeID IN (${placeholders})`,
       ulkeIds
     );
-    
-    // Her ülke için talep verilerini al
     const ulkeTalepleri = [];
     let toplamYeniTalep = 0;
     
@@ -1679,8 +1502,6 @@ async function yeniUlkeSenaryoController(req, res) {
       );
       
       const mevcutTalep = parseFloat(talepVerileri[0]?.Talep_Ton) || 0;
-      
-      // Ortalama artış oranını al
       const [yillikToplam] = await pool.execute(
         `SELECT 
           Yil,
@@ -1705,8 +1526,6 @@ async function yeniUlkeSenaryoController(req, res) {
       const ortalamaArtis = artisOranlari.length > 0
         ? artisOranlari.reduce((sum, val) => sum + val, 0) / artisOranlari.length
         : 0;
-      
-      // Tahmin hesapla
       const tahminiTalep = mevcutTalep * (1 + (ortalamaArtis / 100) * (ay / 12));
       
       ulkeTalepleri.push({
@@ -1718,8 +1537,6 @@ async function yeniUlkeSenaryoController(req, res) {
       
       toplamYeniTalep += tahminiTalep;
     }
-    
-    // Trend bazlı artış ihtiyacını al
     const [kapasiteVerileri] = await pool.execute(
       'SELECT SUM(MevcutKapasite_Ton) AS ToplamKapasite FROM uretim_alanlari'
     );
@@ -1753,8 +1570,6 @@ async function yeniUlkeSenaryoController(req, res) {
     
     const trendTahminiTalep = mevcutToplamTalep * (1 + (ortalamaArtis / 100) * (ay / 12));
     const trendArtis = Math.max(0, trendTahminiTalep - mevcutKapasite);
-    
-    // Senaryolar
     const senaryolar = [
       {
         senaryoAdi: 'Sadece Trend Artışı',
@@ -1789,13 +1604,8 @@ async function yeniUlkeSenaryoController(req, res) {
   }
 }
 
-/**
- * Mevsimsel Pattern Controller
- * 12 aylık mevsimsel talep pattern'ini hesaplar
- */
 async function mevsimselPatternController(req, res) {
   try {
-    // İl bazlı sezonsal verilerden ortalama al
     const [mevsimselVeriler] = await pool.execute(
       `SELECT 
         Ay,
@@ -1826,10 +1636,6 @@ async function mevsimselPatternController(req, res) {
   }
 }
 
-/**
- * Kapasite Özet Controller
- * Mevcut kapasite özetini döner
- */
 async function kapasiteOzetController(req, res) {
   try {
     const [kapasiteVerileri] = await pool.execute(
@@ -1871,10 +1677,6 @@ async function kapasiteOzetController(req, res) {
   }
 }
 
-/**
- * Türkiye Talep Trendi Controller
- * Türkiye'nin geçmiş 5 yıllık talep trendini analiz eder
- */
 async function turkiyeTalepTrendiController(req, res) {
   try {
     const [trendVerileri] = await pool.execute(
@@ -1900,8 +1702,6 @@ async function turkiyeTalepTrendiController(req, res) {
         artisOrani: parseFloat(artisOrani.toFixed(2))
       };
     });
-    
-    // Ortalama artış oranı hesapla
     const artisOranlari = trend
       .filter(t => t.artisOrani > 0)
       .map(t => t.artisOrani);
@@ -1927,16 +1727,10 @@ async function turkiyeTalepTrendiController(req, res) {
   }
 }
 
-/**
- * Talep Tahmini Controller
- * Gelecek dönem için talep tahmini yapar (6 ay veya 1 yıl)
- */
 async function talepTahminiController(req, res) {
   try {
-    const { donem } = req.query; // '6ay' veya '1yil'
+    const { donem } = req.query;
     const aySayisi = donem === '1yil' ? 12 : 6;
-    
-    // Geçmiş 5 yıl verilerini al
     const [gecmisVeriler] = await pool.execute(
       `SELECT Yil, Talep_Ton
        FROM pazar_talep_verileri
@@ -1951,11 +1745,7 @@ async function talepTahminiController(req, res) {
         message: 'Yeterli geçmiş veri bulunamadı'
       });
     }
-    
-    // Son yılın değeri (2025)
     const sonYilTalep = parseFloat(gecmisVeriler[gecmisVeriler.length - 1].Talep_Ton);
-    
-    // Yıllık artış oranlarını hesapla
     const artisOranlari = [];
     for (let i = 1; i < gecmisVeriler.length; i++) {
       const oncekiTalep = parseFloat(gecmisVeriler[i - 1].Talep_Ton);
@@ -1965,13 +1755,9 @@ async function talepTahminiController(req, res) {
         artisOranlari.push(artisOrani);
       }
     }
-    
-    // Ortalama yıllık artış oranı
     const ortalamaArtisOrani = artisOranlari.length > 0
       ? artisOranlari.reduce((sum, val) => sum + val, 0) / artisOranlari.length
       : 0;
-    
-    // Mevsimsel dağılımı al (12 aylık ortalama)
     const [mevsimselVeriler] = await pool.execute(
       `SELECT 
         Ay,
@@ -1980,24 +1766,16 @@ async function talepTahminiController(req, res) {
       GROUP BY Ay
       ORDER BY Ay ASC`
     );
-    
-    // Yıllık toplam mevsimsel talep (normalizasyon için)
     const toplamMevsimselTalep = mevsimselVeriler.reduce((sum, row) => {
       return sum + (parseFloat(row.OrtalamaTalep) || 0);
     }, 0);
-    
-    // Şu anki ay (örnek: Aralık 2025 = 12. ay)
-    const simdikiAy = new Date().getMonth() + 1; // 1-12 arası
+    const simdikiAy = new Date().getMonth() + 1;
     const gelecekAylar = [];
-    
-    // Gelecek ayları hesapla
     for (let i = 1; i <= aySayisi; i++) {
       let gelecekAy = (simdikiAy + i - 1) % 12;
       if (gelecekAy === 0) gelecekAy = 12;
       gelecekAylar.push(gelecekAy);
     }
-    
-    // Gelecek ayların mevsimsel toplam talebini hesapla
     let gelecekAylarToplamTalep = 0;
     gelecekAylar.forEach(ay => {
       const mevsimselVeri = mevsimselVeriler.find(v => v.Ay === ay);
@@ -2005,17 +1783,9 @@ async function talepTahminiController(req, res) {
         gelecekAylarToplamTalep += parseFloat(mevsimselVeri.OrtalamaTalep) || 0;
       }
     });
-    
-    // Mevsimsel oran (gelecek ayların yıllık toplam içindeki payı)
     const mevsimselOran = toplamMevsimselTalep > 0 
       ? gelecekAylarToplamTalep / toplamMevsimselTalep 
-      : (aySayisi / 12); // Eğer mevsimsel veri yoksa eşit dağılım
-    
-    // Trend bazlı yıllık tahmin
-    const yillikTahmin = sonYilTalep * (1 + (ortalamaArtisOrani / 100));
-    
-    // Mevsimsel bazlı tahmin: yıllık tahmin × mevsimsel oran
-    const tahminiTalep = yillikTahmin * mevsimselOran;
+      : (aySayisi / 12);
     
     res.json({
       success: true,
@@ -2039,13 +1809,8 @@ async function talepTahminiController(req, res) {
   }
 }
 
-/**
- * Kapasite Analizi Controller
- * Mevcut üretim kapasitesini analiz eder
- */
 async function kapasiteAnaliziController(req, res) {
   try {
-    // Toplam kapasite
     const [toplamKapasite] = await pool.execute(
       `SELECT 
         SUM(MevcutKapasite_Ton) AS ToplamKapasite,
@@ -2054,8 +1819,6 @@ async function kapasiteAnaliziController(req, res) {
         COUNT(*) AS AlanSayisi
       FROM uretim_alanlari`
     );
-    
-    // Detaylı alan bilgileri
     const [alanDetaylari] = await pool.execute(
       `SELECT 
         UretimAlaniID,
@@ -2097,10 +1860,6 @@ async function kapasiteAnaliziController(req, res) {
   }
 }
 
-/**
- * Kapasite İhtiyacı Controller
- * Tahmini talep için gerekli kapasite ihtiyacını hesaplar
- */
 async function kapasiteIhtiyaciController(req, res) {
   try {
     const { tahminiTalep } = req.query;
@@ -2112,14 +1871,10 @@ async function kapasiteIhtiyaciController(req, res) {
         message: 'Geçerli bir tahmini talep değeri giriniz'
       });
     }
-    
-    // Mevcut kapasite
     const [kapasiteVerileri] = await pool.execute(
       'SELECT SUM(MevcutKapasite_Ton) AS ToplamKapasite FROM uretim_alanlari'
     );
     const mevcutKapasite = parseFloat(kapasiteVerileri[0]?.ToplamKapasite) || 0;
-    
-    // Kapasite ihtiyacı (güvenlik marjı %10)
     const gerekliKapasite = tahmin * 1.1;
     const kapasiteAcigi = Math.max(0, gerekliKapasite - mevcutKapasite);
     const kapasiteFazlasi = Math.max(0, mevcutKapasite - gerekliKapasite);
@@ -2148,10 +1903,6 @@ async function kapasiteIhtiyaciController(req, res) {
   }
 }
 
-/**
- * Arsa Önerisi Controller
- * Gerekli kapasite için arsa genişletme önerisi yapar
- */
 async function arsaOnerisiController(req, res) {
   try {
     const { gerekliKapasite } = req.query;
@@ -2163,8 +1914,6 @@ async function arsaOnerisiController(req, res) {
         message: 'Geçerli bir gerekli kapasite değeri giriniz'
       });
     }
-    
-    // Mevcut alan/kapasite oranını hesapla
     const [oranVerileri] = await pool.execute(
       `SELECT 
         SUM(UretimAlani_m2) AS ToplamAlan,
@@ -2175,11 +1924,7 @@ async function arsaOnerisiController(req, res) {
     const toplamAlan = parseFloat(oranVerileri[0]?.ToplamAlan) || 0;
     const toplamKapasite = parseFloat(oranVerileri[0]?.ToplamKapasite) || 0;
     const m2PerTon = toplamKapasite > 0 ? toplamAlan / toplamKapasite : 0;
-    
-    // Gerekli yeni alan
     const gerekliYeniAlan = gerekliKap * m2PerTon;
-    
-    // Ortalama maliyet (ton başına)
     const [maliyetVerileri] = await pool.execute(
       `SELECT AVG(Maliyet_USD) AS OrtalamaMaliyet
        FROM uretim_alanlari`
@@ -2207,33 +1952,21 @@ async function arsaOnerisiController(req, res) {
   }
 }
 
-/**
- * Senaryo Analizi Controller
- * Farklı kapasite artış senaryolarını analiz eder
- */
 async function senaryoAnaliziController(req, res) {
   try {
     const { artisYuzdesi } = req.query;
     const artis = parseFloat(artisYuzdesi) || 0;
-    
-    // Mevcut kapasite
     const [kapasiteVerileri] = await pool.execute(
       'SELECT SUM(MevcutKapasite_Ton) AS ToplamKapasite FROM uretim_alanlari'
     );
     const mevcutKapasite = parseFloat(kapasiteVerileri[0]?.ToplamKapasite) || 0;
-    
-    // Senaryo kapasitesi
     const senaryoKapasitesi = mevcutKapasite * (1 + artis / 100);
     const ekKapasite = senaryoKapasitesi - mevcutKapasite;
-    
-    // Ortalama maliyet
     const [maliyetVerileri] = await pool.execute(
       'SELECT AVG(Maliyet_USD) AS OrtalamaMaliyet FROM uretim_alanlari'
     );
     const ortalamaMaliyet = parseFloat(maliyetVerileri[0]?.OrtalamaMaliyet) || 0;
     const ekMaliyet = ekKapasite * ortalamaMaliyet;
-    
-    // Alan ihtiyacı
     const [alanVerileri] = await pool.execute(
       `SELECT 
         SUM(UretimAlani_m2) AS ToplamAlan,
@@ -2267,10 +2000,6 @@ async function senaryoAnaliziController(req, res) {
   }
 }
 
-/**
- * Ülke Talep Listesi Controller
- * Tüm ülkelerin talep verilerini listeler
- */
 async function ulkeTalepListesiController(req, res) {
   try {
     const [ulkeler] = await pool.execute(
@@ -2311,13 +2040,9 @@ async function ulkeTalepListesiController(req, res) {
   }
 }
 
-/**
- * Yeni Pazar Senaryo Controller
- * Seçilen ülkeler için toplam talep ve kapasite analizi
- */
 async function yeniPazarSenaryoController(req, res) {
   try {
-    const { ulkeIdler } = req.body; // Array: [1, 2, 3]
+    const { ulkeIdler } = req.body;
     
     if (!ulkeIdler || ulkeIdler.length === 0) {
       return res.status(400).json({
@@ -2325,15 +2050,11 @@ async function yeniPazarSenaryoController(req, res) {
         message: 'En az bir ülke seçilmelidir'
       });
     }
-    
-    // Türkiye mevcut talebi
     const [turkiyeTalep] = await pool.execute(
       `SELECT Talep_Ton FROM pazar_talep_verileri 
        WHERE UlkeAdi = 'Türkiye' AND Yil = 2025`
     );
     const turkiyeTalep2025 = parseFloat(turkiyeTalep[0]?.Talep_Ton) || 0;
-    
-    // Seçili ülkelerin toplam talebi
     const placeholders = ulkeIdler.map(() => '?').join(',');
     const [ulkeTalepleri] = await pool.execute(
       `SELECT 
@@ -2347,8 +2068,6 @@ async function yeniPazarSenaryoController(req, res) {
     
     const yeniPazarToplam = ulkeTalepleri.reduce((sum, u) => sum + (parseFloat(u.Talep_Ton) || 0), 0);
     const toplamTalep = turkiyeTalep2025 + yeniPazarToplam;
-    
-    // Mevcut kapasite
     const [kapasite] = await pool.execute(
       `SELECT 
         SUM(MevcutKapasite_Ton) AS ToplamKapasite,
@@ -2357,12 +2076,7 @@ async function yeniPazarSenaryoController(req, res) {
     );
     const mevcutKapasite = parseFloat(kapasite[0]?.ToplamKapasite) || 0;
     const toplamAlan = parseFloat(kapasite[0]?.ToplamAlan) || 0;
-    
-    // Verimlilik: m² per ton
-    const verimlilik = mevcutKapasite > 0 ? toplamAlan / mevcutKapasite : 261; // 575000/2200 ≈ 261
-    
-    // Kapasite açığı
-    const kapasiteAcigi = toplamTalep - mevcutKapasite;
+    const verimlilik = mevcutKapasite > 0 ? toplamAlan / mevcutKapasite : 261;
     const gerekliEkAlan = kapasiteAcigi > 0 ? Math.round(kapasiteAcigi * verimlilik) : 0;
     
     res.json({
@@ -2392,11 +2106,6 @@ async function yeniPazarSenaryoController(req, res) {
   }
 }
 
-// ==================== SERTİFİKASYON VE KALİTE YATIRIMI ====================
-
-/**
- * Sertifika listesini getir
- */
 async function sertifikaListesiController(req, res) {
   try {
     const [sertifikalar] = await pool.execute(
@@ -2419,9 +2128,6 @@ async function sertifikaListesiController(req, res) {
   }
 }
 
-/**
- * Sertifika ROI hesapla
- */
 async function sertifikaROIController(req, res) {
   try {
     const { sertifikaId, yillikSatisTon, birimFiyatUSD } = req.query;
@@ -2432,8 +2138,6 @@ async function sertifikaROIController(req, res) {
         message: 'sertifikaId, yillikSatisTon ve birimFiyatUSD parametreleri gerekli'
       });
     }
-    
-    // Sertifika bilgilerini al
     const [sertifika] = await pool.execute(
       'SELECT * FROM sertifikasyon WHERE SertifikaID = ?',
       [parseInt(sertifikaId)]
@@ -2451,21 +2155,13 @@ async function sertifikaROIController(req, res) {
     const birimFiyat = parseFloat(birimFiyatUSD);
     const fiyatPrimi = parseFloat(sert.TahminiFiyatPrimi);
     const sertifikaMaliyeti = parseFloat(sert.Maliyet_USD);
-    
-    // Hesaplamalar
     const duzCilekGelir = satisTon * birimFiyat;
     const sertifikaliGelir = satisTon * birimFiyat * (1 + fiyatPrimi);
     const ekGelir = sertifikaliGelir - duzCilekGelir;
     const netKar = ekGelir - sertifikaMaliyeti;
-    
-    // Başa baş noktası (ton)
     const ekGelirPerTon = birimFiyat * fiyatPrimi;
     const basaBasTon = ekGelirPerTon > 0 ? sertifikaMaliyeti / ekGelirPerTon : 0;
-    
-    // ROI yüzdesi
     const roi = sertifikaMaliyeti > 0 ? ((netKar / sertifikaMaliyeti) * 100) : 0;
-    
-    // Amorti süresi (ay) - yıllık satışa göre
     const aylikSatis = satisTon / 12;
     const aylikEkGelir = aylikSatis * ekGelirPerTon;
     const amortiSuresiAy = aylikEkGelir > 0 ? sertifikaMaliyeti / aylikEkGelir : 999;
@@ -2477,7 +2173,7 @@ async function sertifikaROIController(req, res) {
           id: sert.SertifikaID,
           adi: sert.StandartAdi,
           maliyet: sertifikaMaliyeti,
-          fiyatPrimi: fiyatPrimi * 100 // yüzde olarak
+          fiyatPrimi: fiyatPrimi * 100
         },
         girisVerileri: {
           yillikSatisTon: satisTon,
@@ -2506,17 +2202,12 @@ async function sertifikaROIController(req, res) {
   }
 }
 
-/**
- * Tüm sertifikaları karşılaştır
- */
 async function sertifikaKarsilastirmaController(req, res) {
   try {
     const { yillikSatisTon, birimFiyatUSD } = req.query;
     
-    const satisTon = parseFloat(yillikSatisTon) || 500; // default 500 ton
-    const birimFiyat = parseFloat(birimFiyatUSD) || 2000; // default 2000 USD/ton
-    
-    // Tüm sertifikaları al
+    const satisTon = parseFloat(yillikSatisTon) || 500;
+    const birimFiyat = parseFloat(birimFiyatUSD) || 2000;
     const [sertifikalar] = await pool.execute(
       'SELECT * FROM sertifikasyon ORDER BY Maliyet_USD ASC'
     );
@@ -2545,11 +2236,7 @@ async function sertifikaKarsilastirmaController(req, res) {
         oneriSeviyesi: netKar > 5000 ? 'YÜKSEK' : netKar > 0 ? 'ORTA' : 'DÜŞÜK'
       };
     });
-    
-    // En karlı sertifikayı bul
     const enKarli = karsilastirma.reduce((max, s) => s.netKar > max.netKar ? s : max, karsilastirma[0]);
-    
-    // Düz çilek satışı (sertifikasız)
     const duzCilekGelir = satisTon * birimFiyat;
     
     res.json({
@@ -2578,9 +2265,6 @@ async function sertifikaKarsilastirmaController(req, res) {
   }
 }
 
-/**
- * ROI eğrisi verisi (farklı ton değerleri için)
- */
 async function sertifikaROIEgrisiController(req, res) {
   try {
     const { sertifikaId, birimFiyatUSD } = req.query;
@@ -2592,9 +2276,7 @@ async function sertifikaROIEgrisiController(req, res) {
       });
     }
     
-    const birimFiyat = parseFloat(birimFiyatUSD) || 2000; // default 2000 USD/ton
-    
-    // Sertifika bilgilerini al
+    const birimFiyat = parseFloat(birimFiyatUSD) || 2000;
     const [sertifika] = await pool.execute(
       'SELECT * FROM sertifikasyon WHERE SertifikaID = ?',
       [parseInt(sertifikaId)]
@@ -2612,8 +2294,6 @@ async function sertifikaROIEgrisiController(req, res) {
     const sertifikaMaliyeti = parseFloat(sert.Maliyet_USD);
     const ekGelirPerTon = birimFiyat * fiyatPrimi;
     const basaBasTon = ekGelirPerTon > 0 ? sertifikaMaliyeti / ekGelirPerTon : 0;
-    
-    // Farklı ton değerleri için eğri verisi
     const tonDegerleri = [0, 50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000];
     const egriVerisi = tonDegerleri.map(ton => {
       const ekGelir = ton * ekGelirPerTon;
@@ -2650,11 +2330,6 @@ async function sertifikaROIEgrisiController(req, res) {
   }
 }
 
-// ==================== ÜRÜN FORMU SEÇİMİ (TAZE VS DONDURULMUŞ) ====================
-
-/**
- * Ürün formu verilerini getir
- */
 async function urunFormuVerileriController(req, res) {
   try {
     const [veriler] = await pool.execute(
@@ -2676,15 +2351,10 @@ async function urunFormuVerileriController(req, res) {
   }
 }
 
-/**
- * Ürün formu karşılaştırma hesapla
- */
 async function urunFormuKarsilastirmaController(req, res) {
   try {
     const { miktarKg } = req.query;
     const miktar = parseFloat(miktarKg) || 1000;
-    
-    // Verileri al
     const [veriler] = await pool.execute(
       `SELECT UrunTuru, TahminiSatisFiyat_USD, TransferFireOrani, IslemeVeDepolamaMaliyet_USD 
        FROM isleme_ve_lojistik_maliyetleri`
@@ -2709,8 +2379,6 @@ async function urunFormuKarsilastirmaController(req, res) {
         availableData: veriler.map(v => v.UrunTuru)
       });
     }
-    
-    // Taze hesaplamaları
     const tazeFiyat = parseFloat(taze.TahminiSatisFiyat_USD);
     const tazeFireOrani = parseFloat(taze.TransferFireOrani);
     const tazeIslemeMaliyet = parseFloat(taze.IslemeVeDepolamaMaliyet_USD);
@@ -2721,8 +2389,6 @@ async function urunFormuKarsilastirmaController(req, res) {
     const tazeMaliyet = miktar * tazeIslemeMaliyet;
     const tazeNetKar = tazeBrutGelir - tazeMaliyet;
     const tazeFireDegerKaybi = tazeFireKaybi * tazeFiyat;
-    
-    // Dondurulmuş hesaplamaları
     const dondurulmusFiyat = parseFloat(dondurulmus.TahminiSatisFiyat_USD);
     const dondurulmusFireOrani = parseFloat(dondurulmus.TransferFireOrani);
     const dondurulmusIslemeMaliyet = parseFloat(dondurulmus.IslemeVeDepolamaMaliyet_USD);
@@ -2733,13 +2399,9 @@ async function urunFormuKarsilastirmaController(req, res) {
     const dondurulmusMaliyet = miktar * dondurulmusIslemeMaliyet;
     const dondurulmusNetKar = dondurulmusBrutGelir - dondurulmusMaliyet;
     const dondurulmusFireDegerKaybi = dondurulmusFireKaybi * dondurulmusFiyat;
-    
-    // Farklar
     const karFarki = dondurulmusNetKar - tazeNetKar;
     const fireFarki = tazeFireKaybi - dondurulmusFireKaybi;
     const maliyetFarki = dondurulmusMaliyet - tazeMaliyet;
-    
-    // Öneri
     let oneri = '';
     let oneriSeviyesi = '';
     if (karFarki > 0) {
@@ -2795,12 +2457,8 @@ async function urunFormuKarsilastirmaController(req, res) {
   }
 }
 
-/**
- * Miktar bazlı kar eğrisi
- */
 async function urunFormuKarEgrisiController(req, res) {
   try {
-    // Verileri al
     const [veriler] = await pool.execute(
       `SELECT UrunTuru, TahminiSatisFiyat_USD, TransferFireOrani, IslemeVeDepolamaMaliyet_USD 
        FROM isleme_ve_lojistik_maliyetleri`
@@ -2823,8 +2481,6 @@ async function urunFormuKarEgrisiController(req, res) {
     const dondurulmusFiyat = parseFloat(dondurulmus.TahminiSatisFiyat_USD);
     const dondurulmusFireOrani = parseFloat(dondurulmus.TransferFireOrani);
     const dondurulmusIslemeMaliyet = parseFloat(dondurulmus.IslemeVeDepolamaMaliyet_USD);
-    
-    // Farklı miktarlar için eğri verisi
     const miktarlar = [0, 100, 250, 500, 750, 1000, 1500, 2000, 3000, 5000];
     const egriVerisi = miktarlar.map(miktar => {
       const tazeNetKar = (miktar * (1 - tazeFireOrani) * tazeFiyat) - (miktar * tazeIslemeMaliyet);
@@ -2854,20 +2510,12 @@ async function urunFormuKarEgrisiController(req, res) {
   }
 }
 
-// ==================== DEPOLAMA VE PİYASAYA SÜRME ZAMANI ====================
-
-/**
- * Depolama temel verilerini getir
- */
 async function depolamaVerileriController(req, res) {
   try {
-    // Depolama fire verilerini al
     const [depolamaVerileri] = await pool.execute(
       `SELECT UrunTipi, GunlukMaliyet_USD, AylikFireOrani 
        FROM depolama_fire`
     );
-    
-    // Mevsimsel fiyat verilerini al (il_sezonsal_ek_veri'den ortalama)
     const [mevsimselFiyatlar] = await pool.execute(
       `SELECT 
         Ay,
@@ -2877,22 +2525,16 @@ async function depolamaVerileriController(req, res) {
        GROUP BY Ay
        ORDER BY Ay`
     );
-    
-    // Güncel kuru al
     const [kur] = await pool.execute(
       'SELECT DolarKuru FROM kur_tarihsel ORDER BY Tarih DESC LIMIT 1'
     );
     const guncelKur = parseFloat(kur[0]?.DolarKuru) || 35.0;
-    
-    // Mevsimsel fiyatları USD'ye çevir
     const ayIsimleri = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
                         'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
     
     const mevsimselVeriler = mevsimselFiyatlar.map(row => {
       const fiyatTL = parseFloat(row.OrtalamaFiyat_TL) || 100;
       const fiyatUSD = fiyatTL / guncelKur;
-      
-      // Talep seviyesi belirleme
       const talep = parseFloat(row.OrtalamaTalep) || 0;
       let talepSeviyesi = 'ORTA';
       if (row.Ay === 12 || row.Ay === 1 || row.Ay === 2) talepSeviyesi = 'YÜKSEK';
@@ -2926,9 +2568,6 @@ async function depolamaVerileriController(req, res) {
   }
 }
 
-/**
- * Depolama simülasyonu - optimal süre hesapla
- */
 async function depolamaSimulasyonController(req, res) {
   try {
     const { urunTipi, miktarTon, baslangicAyi } = req.query;
@@ -2936,8 +2575,6 @@ async function depolamaSimulasyonController(req, res) {
     const tip = urunTipi || 'DONDURULMUS';
     const miktar = parseFloat(miktarTon) || 100;
     const basAy = parseInt(baslangicAyi) || new Date().getMonth() + 1;
-    
-    // Depolama verisini al
     const [depoVeri] = await pool.execute(
       'SELECT GunlukMaliyet_USD, AylikFireOrani FROM depolama_fire WHERE UrunTipi = ?',
       [tip]
@@ -2952,64 +2589,38 @@ async function depolamaSimulasyonController(req, res) {
     
     const gunlukMaliyet = parseFloat(depoVeri[0].GunlukMaliyet_USD);
     const aylikFireOrani = parseFloat(depoVeri[0].AylikFireOrani);
-    
-    // Mevsimsel fiyatları al
     const [mevsimselFiyatlar] = await pool.execute(
       `SELECT Ay, AVG(OrtalamaHalFiyat_TL) AS OrtalamaFiyat_TL
        FROM il_sezonsal_ek_veri
        GROUP BY Ay
        ORDER BY Ay`
     );
-    
-    // Güncel kur
     const [kur] = await pool.execute(
       'SELECT DolarKuru FROM kur_tarihsel ORDER BY Tarih DESC LIMIT 1'
     );
     const guncelKur = parseFloat(kur[0]?.DolarKuru) || 35.0;
-    
-    // Fiyatları USD'ye çevir ve bir map oluştur
     const fiyatMap = {};
     mevsimselFiyatlar.forEach(row => {
       fiyatMap[row.Ay] = parseFloat(row.OrtalamaFiyat_TL) / guncelKur;
     });
-    
-    // 12 aya kadar simülasyon yap
     const ayIsimleri = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
                         'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
     
     const simResults = [];
     let enYuksekKar = -Infinity;
     let optimalAy = 0;
-    
-    // Başlangıç fiyatı (hemen satsak)
     const baslangicFiyat = fiyatMap[basAy] || 3.0;
-    const hemenSatisGelir = miktar * 1000 * baslangicFiyat; // Ton -> KG
+    const hemenSatisGelir = miktar * 1000 * baslangicFiyat;
     
     for (let beklemeSuresi = 0; beklemeSuresi <= 12; beklemeSuresi++) {
-      // Satış ayı hesapla (1-12 arası)
       let satisAyi = ((basAy - 1 + beklemeSuresi) % 12) + 1;
-      
-      // Fire hesapla (bileşik)
       const kalanOran = Math.pow(1 - aylikFireOrani, beklemeSuresi);
       const kalanMiktar = miktar * kalanOran;
       const fireKaybi = miktar - kalanMiktar;
-      
-      // Depolama maliyeti
       const depolamaSuresiGun = beklemeSuresi * 30;
       const depolamaMaliyeti = miktar * gunlukMaliyet * depolamaSuresiGun;
-      
-      // Satış geliri
       const satisFiyat = fiyatMap[satisAyi] || baslangicFiyat;
-      const satisGeliri = kalanMiktar * 1000 * satisFiyat; // Ton -> KG
-      
-      // Net kar
-      const netKar = satisGeliri - depolamaMaliyeti;
-      
-      // Fire değer kaybı
-      const fireDegiKaybi = fireKaybi * 1000 * satisFiyat;
-      
-      // Hemen satışa göre kar/zarar
-      const karZarar = netKar - hemenSatisGelir;
+      const satisGeliri = kalanMiktar * 1000 * satisFiyat;
       
       simResults.push({
         beklemeSuresiAy: beklemeSuresi,
@@ -3030,8 +2641,6 @@ async function depolamaSimulasyonController(req, res) {
         optimalAy = beklemeSuresi;
       }
     }
-    
-    // Optimal sonuç
     const optimalSonuc = simResults[optimalAy];
     
     res.json({
@@ -3071,17 +2680,12 @@ async function depolamaSimulasyonController(req, res) {
   }
 }
 
-/**
- * En iyi piyasaya sürme zamanı analizi
- */
 async function piyasayaSurmeZamaniController(req, res) {
   try {
     const { urunTipi, miktarTon } = req.query;
     
     const tip = urunTipi || 'DONDURULMUS';
     const miktar = parseFloat(miktarTon) || 100;
-    
-    // Depolama verisini al
     const [depoVeri] = await pool.execute(
       'SELECT GunlukMaliyet_USD, AylikFireOrani FROM depolama_fire WHERE UrunTipi = ?',
       [tip]
@@ -3096,16 +2700,12 @@ async function piyasayaSurmeZamaniController(req, res) {
     
     const gunlukMaliyet = parseFloat(depoVeri[0].GunlukMaliyet_USD);
     const aylikFireOrani = parseFloat(depoVeri[0].AylikFireOrani);
-    
-    // Mevsimsel fiyatları al
     const [mevsimselFiyatlar] = await pool.execute(
       `SELECT Ay, AVG(OrtalamaHalFiyat_TL) AS OrtalamaFiyat_TL
        FROM il_sezonsal_ek_veri
        GROUP BY Ay
        ORDER BY Ay`
     );
-    
-    // Güncel kur
     const [kur] = await pool.execute(
       'SELECT DolarKuru FROM kur_tarihsel ORDER BY Tarih DESC LIMIT 1'
     );
@@ -3113,26 +2713,16 @@ async function piyasayaSurmeZamaniController(req, res) {
     
     const ayIsimleri = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
                         'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-    
-    // Her ay için net kar hesapla (o ayda piyasaya sürersek)
     const aylikAnaliz = mevsimselFiyatlar.map(row => {
       const ay = row.Ay;
       const fiyatTL = parseFloat(row.OrtalamaFiyat_TL) || 100;
       const fiyatUSD = fiyatTL / guncelKur;
-      
-      // Mevcut aydan bu aya kadar bekleme süresi
       const simdikiAy = new Date().getMonth() + 1;
       let beklemeSuresi = ay - simdikiAy;
       if (beklemeSuresi < 0) beklemeSuresi += 12;
-      
-      // Fire hesapla
       const kalanOran = Math.pow(1 - aylikFireOrani, beklemeSuresi);
       const kalanMiktar = miktar * kalanOran;
-      
-      // Depolama maliyeti
       const depolamaMaliyeti = miktar * gunlukMaliyet * beklemeSuresi * 30;
-      
-      // Net kar
       const brutGelir = kalanMiktar * 1000 * fiyatUSD;
       const netKar = brutGelir - depolamaMaliyeti;
       
@@ -3147,14 +2737,8 @@ async function piyasayaSurmeZamaniController(req, res) {
         netKarUSD: parseFloat(netKar.toFixed(2))
       };
     });
-    
-    // En karlı ayı bul
     const enKarliAy = aylikAnaliz.reduce((max, item) => item.netKarUSD > max.netKarUSD ? item : max, aylikAnaliz[0]);
-    
-    // En düşük karlı ay
     const enDusukKarliAy = aylikAnaliz.reduce((min, item) => item.netKarUSD < min.netKarUSD ? item : min, aylikAnaliz[0]);
-    
-    // Fark
     const karFarki = enKarliAy.netKarUSD - enDusukKarliAy.netKarUSD;
     
     res.json({
@@ -3191,20 +2775,8 @@ async function piyasayaSurmeZamaniController(req, res) {
   }
 }
 
-/**
- * ==========================================
- * 10. LOJİSTİK YÖNTEM SEÇİMİ CONTROLLER'LARI
- * ==========================================
- */
-
-/**
- * Lojistik Ülke Listesi Controller
- * Lojistik verisi olan ülkeleri getirir
- */
 async function lojistikUlkeListesiController(req, res) {
   try {
-    // Türkiye dahil tüm lojistik verisi olan ülkeler
-    // Türkiye = Aktif Pazar, Diğerleri = Potansiyel Pazarlar
     const [ulkeler] = await pool.execute(`
       SELECT DISTINCT u.UlkeID, u.UlkeAdi
       FROM ulkeler u
@@ -3228,9 +2800,6 @@ async function lojistikUlkeListesiController(req, res) {
   }
 }
 
-/**
- * Lojistik Şirket Listesi Controller
- */
 async function lojistikSirketListesiController(req, res) {
   try {
     const [sirketler] = await pool.execute(`
@@ -3253,10 +2822,6 @@ async function lojistikSirketListesiController(req, res) {
   }
 }
 
-/**
- * Lojistik Analiz Controller
- * Seçilen ülke için tüm lojistik seçeneklerini karşılaştırır
- */
 async function lojistikAnalizController(req, res) {
   try {
     const { ulkeId, miktar } = req.query;
@@ -3268,9 +2833,7 @@ async function lojistikAnalizController(req, res) {
       });
     }
     
-    const miktarKg = (parseFloat(miktar) || 10) * 1000; // Ton -> KG
-    
-    // Ülke bilgisi
+    const miktarKg = (parseFloat(miktar) || 10) * 1000;
     const [ulkeBilgisi] = await pool.execute(
       'SELECT UlkeAdi FROM ulkeler WHERE UlkeID = ?',
       [ulkeId]
@@ -3282,8 +2845,6 @@ async function lojistikAnalizController(req, res) {
         message: 'Ülke bulunamadı'
       });
     }
-    
-    // Sabit maliyetler ve fire oranları
     const sabitMaliyetler = {
       'DENIZ': 1800,
       'HAVA': 400,
@@ -3295,8 +2856,6 @@ async function lojistikAnalizController(req, res) {
       'HAVA': 0.005,
       'KARA': 0.015
     };
-    
-    // Lojistik seçeneklerini getir
     const [lojistikVerileri] = await pool.execute(`
       SELECT 
         lm.LojistikID,
@@ -3317,8 +2876,6 @@ async function lojistikAnalizController(req, res) {
         message: 'Bu ülke için lojistik verisi bulunamadı'
       });
     }
-    
-    // Her seçenek için maliyet hesapla
     const secenekler = lojistikVerileri.map(item => {
       const tasimaTuru = item.TasimaTuru || 'DENIZ';
       const sabitMaliyet = sabitMaliyetler[tasimaTuru] || 1800;
@@ -3327,12 +2884,8 @@ async function lojistikAnalizController(req, res) {
       const birimMaliyet = parseFloat(item.BirimMaliyet_USD) || 0;
       const degiskenMaliyet = birimMaliyet * miktarKg;
       const toplamMaliyet = sabitMaliyet + degiskenMaliyet;
-      
-      // Net miktar (fire sonrası)
       const netMiktarKg = miktarKg * (1 - fireOrani);
       const birimNetMaliyet = toplamMaliyet / netMiktarKg;
-      
-      // Verimlilik skoru (düşük maliyet + kısa süre = yüksek skor)
       const verimlilikSkoru = 100 / ((birimNetMaliyet * 10) + (item.Sure_Gun || 1));
       
       return {
@@ -3350,18 +2903,12 @@ async function lojistikAnalizController(req, res) {
         verimlilikSkoru: parseFloat(verimlilikSkoru.toFixed(2))
       };
     });
-    
-    // En iyi seçeneği bul (en düşük birim net maliyet)
     const enIyiSecenek = secenekler.reduce((prev, curr) => 
       prev.birimNetMaliyetUSD < curr.birimNetMaliyetUSD ? prev : curr
     );
-    
-    // En hızlı seçeneği bul
     const enHizliSecenek = secenekler.reduce((prev, curr) => 
       prev.sureGun < curr.sureGun ? prev : curr
     );
-    
-    // Taşıma türüne göre grupla
     const tasimaGruplari = {};
     secenekler.forEach(s => {
       if (!tasimaGruplari[s.tasimaTuru]) {
@@ -3369,8 +2916,6 @@ async function lojistikAnalizController(req, res) {
       }
       tasimaGruplari[s.tasimaTuru].push(s);
     });
-    
-    // Her grup için en iyi şirketi bul
     const enIyiSirketler = {};
     Object.keys(tasimaGruplari).forEach(tur => {
       enIyiSirketler[tur] = tasimaGruplari[tur].reduce((prev, curr) => 
@@ -3404,10 +2949,6 @@ async function lojistikAnalizController(req, res) {
   }
 }
 
-/**
- * Lojistik Karşılaştırma Controller
- * Tek ülke veya tüm ülkeler için karşılaştırma
- */
 async function lojistikKarsilastirmaController(req, res) {
   try {
     const { ulkeId, miktar } = req.query;
@@ -3415,15 +2956,10 @@ async function lojistikKarsilastirmaController(req, res) {
     
     const sabitMaliyetler = { 'DENIZ': 1800, 'HAVA': 400, 'KARA': 900 };
     const fireOranlari = { 'DENIZ': 0.035, 'HAVA': 0.005, 'KARA': 0.015 };
-    
-    // Eğer ulkeId varsa, sadece o ülke için
     let whereClause = '';
     if (ulkeId) {
       whereClause = 'WHERE u.UlkeID = ?';
     }
-    
-    // Her ülke için en iyi seçeneği bul (Türkiye dahil)
-    // Türkiye = Aktif Pazar, Diğerleri = Potansiyel
     const query = `
       SELECT 
         u.UlkeID,
@@ -3455,8 +2991,6 @@ async function lojistikKarsilastirmaController(req, res) {
         message: 'Lojistik verisi bulunamadı'
       });
     }
-    
-    // Ülke bazında grupla ve en iyi seçeneği bul
     const ulkeGruplari = {};
     veriler.forEach(item => {
       const ulkeId = item.UlkeID;
@@ -3485,8 +3019,6 @@ async function lojistikKarsilastirmaController(req, res) {
         ulkeGruplari[ulkeId] = secenek;
       }
     });
-    
-    // Eğer tek ülke isteniyorsa, enIyiSecenek döndür
     if (ulkeId) {
       const enIyi = ulkeGruplari[parseInt(ulkeId)];
       if (!enIyi) {
@@ -3512,8 +3044,6 @@ async function lojistikKarsilastirmaController(req, res) {
         }
       });
     }
-    
-    // Tüm ülkeler için özet
     const ozet = Object.values(ulkeGruplari).sort((a, b) => 
       a.ulkeAdi === 'Türkiye' ? -1 : (b.ulkeAdi === 'Türkiye' ? 1 : a.birimNetMaliyetUSD - b.birimNetMaliyetUSD)
     );
@@ -3535,13 +3065,8 @@ async function lojistikKarsilastirmaController(req, res) {
   }
 }
 
-/**
- * Lojistik KPI Controller
- * Genel lojistik istatistikleri
- */
 async function lojistikKPIController(req, res) {
   try {
-    // 1. Türkiye (Aktif Pazar) Min. Maliyet
     const [turkiyeMin] = await pool.execute(`
       SELECT MIN(lm.BirimMaliyet_USD) as minMaliyet, ls.SirketAdi, lm.TasimaTuru
       FROM lojistik_maliyetleri lm
@@ -3552,16 +3077,12 @@ async function lojistikKPIController(req, res) {
       ORDER BY lm.BirimMaliyet_USD ASC
       LIMIT 1
     `);
-    
-    // 2. Potansiyel Pazar Sayısı (Türkiye hariç)
     const [potansiyelSayisi] = await pool.execute(`
       SELECT COUNT(DISTINCT u.UlkeID) as potansiyelPazar
       FROM lojistik_maliyetleri lm
       JOIN ulkeler u ON lm.UlkeID = u.UlkeID
       WHERE u.UlkeAdi != 'Türkiye'
     `);
-    
-    // 3. En Ucuz Potansiyel Pazar
     const [enUcuzPotansiyel] = await pool.execute(`
       SELECT u.UlkeAdi, MIN(lm.BirimMaliyet_USD) as minMaliyet, ls.SirketAdi, lm.TasimaTuru
       FROM lojistik_maliyetleri lm
@@ -3572,8 +3093,6 @@ async function lojistikKPIController(req, res) {
       ORDER BY minMaliyet ASC
       LIMIT 1
     `);
-    
-    // 4. Potansiyel Pazarların Ortalama Min. Maliyeti (TR Avantajı hesabı için)
     const [potansiyelOrtalama] = await pool.execute(`
       SELECT AVG(minMaliyet) as ortMaliyet FROM (
         SELECT MIN(lm.BirimMaliyet_USD) as minMaliyet
@@ -3583,18 +3102,12 @@ async function lojistikKPIController(req, res) {
         GROUP BY u.UlkeID
       ) as ulkeMinler
     `);
-    
-    // Toplam şirket sayısı
     const [sirketSayisi] = await pool.execute(`
       SELECT COUNT(*) as toplamSirket FROM lojistik_sirketleri
     `);
-    
-    // TR Avantajı hesapla
     const trMin = turkiyeMin[0]?.minMaliyet || 0;
     const potansiyelOrt = potansiyelOrtalama[0]?.ortMaliyet || 0;
     const trAvantaji = potansiyelOrt > 0 ? Math.round(((potansiyelOrt - trMin) / potansiyelOrt) * 100) : 0;
-    
-    // Karar önerisi
     let kararOnerisi = '';
     if (trAvantaji > 50) {
       kararOnerisi = 'Türkiye\'ye odaklanın';
@@ -3607,28 +3120,19 @@ async function lojistikKPIController(req, res) {
     res.json({
       success: true,
       data: {
-        // Türkiye (Aktif Pazar)
         turkiyeMinMaliyet: trMin,
         turkiyeSirket: turkiyeMin[0]?.SirketAdi || '-',
         turkiyeTasima: turkiyeMin[0]?.TasimaTuru || '-',
-        
-        // Potansiyel Pazarlar
         potansiyelPazarSayisi: potansiyelSayisi[0]?.potansiyelPazar || 0,
-        
-        // En Ucuz Potansiyel
         enUcuzPotansiyel: enUcuzPotansiyel[0] ? {
           ulke: enUcuzPotansiyel[0].UlkeAdi,
           maliyet: enUcuzPotansiyel[0].minMaliyet,
           sirket: enUcuzPotansiyel[0].SirketAdi,
           tasima: enUcuzPotansiyel[0].TasimaTuru
         } : null,
-        
-        // TR Avantajı
         trAvantajiYuzde: trAvantaji,
         potansiyelOrtalama: parseFloat(potansiyelOrt).toFixed(2),
         kararOnerisi: kararOnerisi,
-        
-        // Ek bilgiler
         toplamSirket: sirketSayisi[0]?.toplamSirket || 0
       }
     });
@@ -3642,40 +3146,23 @@ async function lojistikKPIController(req, res) {
   }
 }
 
-/**
- * ==========================================
- * 11. İHRACAT SEZON TAKVİMİ CONTROLLER'LARI
- * ==========================================
- */
-
-/**
- * Sezon Takvimi KPI Controller
- * Genel özet bilgiler
- */
 async function sezonTakvimiKPIController(req, res) {
   try {
-    // Toplam kapasite
     const [kapasite] = await pool.execute(`
       SELECT SUM(MevcutKapasite_Ton) as toplamKapasite
       FROM uretim_alanlari
     `);
-    
-    // Türkiye yıllık talebi
     const [turkiyeTalep] = await pool.execute(`
       SELECT Talep_Ton as turkiyeTalep
       FROM pazar_talep_verileri
       WHERE UlkeAdi = 'Türkiye' AND Yil = 2025
     `);
-    
-    // Türkiye lojistik maliyeti
     const [turkiyeLojistik] = await pool.execute(`
       SELECT MIN(BirimMaliyet_USD) as minMaliyet
       FROM lojistik_maliyetleri lm
       JOIN ulkeler u ON lm.UlkeID = u.UlkeID
       WHERE u.UlkeAdi = 'Türkiye'
     `);
-    
-    // Şu anki ay ve sezon
     const simdikiAy = new Date().getMonth() + 1;
     let sezon = '';
     if (simdikiAy >= 3 && simdikiAy <= 5) sezon = 'İlkbahar';
@@ -3702,16 +3189,10 @@ async function sezonTakvimiKPIController(req, res) {
   }
 }
 
-/**
- * Sezon Takvimi Aylık Dağılım Controller
- * Her ay için önerilen pazar dağılımı
- */
 async function sezonTakvimiAylikController(req, res) {
   try {
     const ayIsimleri = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
                         'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-    
-    // Mevsimsel talep pattern'i al
     const [mevsimselPattern] = await pool.execute(`
       SELECT 
         Ay,
@@ -3720,11 +3201,7 @@ async function sezonTakvimiAylikController(req, res) {
       GROUP BY Ay
       ORDER BY Ay
     `);
-    
-    // Toplam yıllık talep
     const toplamYillikTalep = mevsimselPattern.reduce((sum, m) => sum + parseFloat(m.OrtalamaTalep || 0), 0);
-    
-    // Ülke bazlı talep ve lojistik verilerini al
     const [ulkeTalepleri] = await pool.execute(`
       SELECT 
         u.UlkeID,
@@ -3738,38 +3215,28 @@ async function sezonTakvimiAylikController(req, res) {
       ORDER BY YillikTalep DESC
       LIMIT 6
     `);
-    
-    // Toplam kapasite
     const [kapasiteData] = await pool.execute(`
       SELECT SUM(MevcutKapasite_Ton) as toplamKapasite FROM uretim_alanlari
     `);
     const aylikKapasite = (parseFloat(kapasiteData[0]?.toplamKapasite) || 100) / 12;
-    
-    // Aylık dağılım hesapla
     const aylikDagilim = [];
     
     for (let ay = 1; ay <= 12; ay++) {
       const mevsimselData = mevsimselPattern.find(m => m.Ay === ay);
       const aylikTalepOrani = mevsimselData ? parseFloat(mevsimselData.OrtalamaTalep) / toplamYillikTalep : 1/12;
-      
-      // Sezon bazlı ülke önceliği
       let sezon = '';
       let ulkeDagilimi = [];
       
       if (ay >= 3 && ay <= 5) {
-        // İlkbahar - Türkiye ve yakın pazarlar
         sezon = 'İlkbahar (Hasat Başlangıcı)';
         ulkeDagilimi = hesaplaUlkeDagilimi(ulkeTalepleri, 'ilkbahar', aylikKapasite * aylikTalepOrani * 12);
       } else if (ay >= 6 && ay <= 8) {
-        // Yaz - Tüm pazarlara dağıtım
         sezon = 'Yaz (Pik Sezon)';
         ulkeDagilimi = hesaplaUlkeDagilimi(ulkeTalepleri, 'yaz', aylikKapasite * aylikTalepOrani * 12);
       } else if (ay >= 9 && ay <= 11) {
-        // Sonbahar - Depolama ve seçici ihracat
         sezon = 'Sonbahar (Depolama Sezonu)';
         ulkeDagilimi = hesaplaUlkeDagilimi(ulkeTalepleri, 'sonbahar', aylikKapasite * aylikTalepOrani * 12);
       } else {
-        // Kış - Dondurulmuş ürün ağırlıklı
         sezon = 'Kış (Düşük Sezon)';
         ulkeDagilimi = hesaplaUlkeDagilimi(ulkeTalepleri, 'kis', aylikKapasite * aylikTalepOrani * 12);
       }
@@ -3802,11 +3269,7 @@ async function sezonTakvimiAylikController(req, res) {
   }
 }
 
-/**
- * Ülke dağılımı hesaplama yardımcı fonksiyonu
- */
 function hesaplaUlkeDagilimi(ulkeler, sezon, toplamMiktar) {
-  // Sezona göre ağırlık faktörleri
   const sezonFaktorleri = {
     'ilkbahar': { 'Türkiye': 0.50, 'diger': 0.50 },
     'yaz': { 'Türkiye': 0.35, 'diger': 0.65 },
@@ -3816,8 +3279,6 @@ function hesaplaUlkeDagilimi(ulkeler, sezon, toplamMiktar) {
   
   const faktor = sezonFaktorleri[sezon] || { 'Türkiye': 0.40, 'diger': 0.60 };
   const dagilim = [];
-  
-  // Türkiye'yi bul
   const turkiye = ulkeler.find(u => u.UlkeAdi === 'Türkiye');
   const digerUlkeler = ulkeler.filter(u => u.UlkeAdi !== 'Türkiye');
   
@@ -3830,15 +3291,12 @@ function hesaplaUlkeDagilimi(ulkeler, sezon, toplamMiktar) {
       durum: 'aktif'
     });
   }
-  
-  // Diğer ülkeleri talep ve lojistik maliyetine göre dağıt
   const digerToplam = toplamMiktar * faktor['diger'];
   const digerToplamTalep = digerUlkeler.reduce((sum, u) => sum + parseFloat(u.YillikTalep || 0), 0);
   
   digerUlkeler.slice(0, 4).forEach(ulke => {
     const talepOrani = digerToplamTalep > 0 ? parseFloat(ulke.YillikTalep || 0) / digerToplamTalep : 0.25;
     const maliyet = parseFloat(ulke.MinLojistikMaliyet) || 100;
-    // Düşük maliyet = yüksek öncelik
     const maliyetFaktoru = 1 - (maliyet / 500);
     const sonOran = (talepOrani * 0.7 + maliyetFaktoru * 0.3);
     
@@ -3854,16 +3312,10 @@ function hesaplaUlkeDagilimi(ulkeler, sezon, toplamMiktar) {
   return dagilim;
 }
 
-/**
- * Sezon Takvimi Pazar Bazlı Controller
- * Her pazar için optimal aylar
- */
 async function sezonTakvimiPazarBazliController(req, res) {
   try {
     const ayIsimleri = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
                         'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-    
-    // Ülke listesi ve lojistik verileri
     const [ulkeler] = await pool.execute(`
       SELECT 
         u.UlkeID,
@@ -3884,21 +3336,17 @@ async function sezonTakvimiPazarBazliController(req, res) {
       const isTurkiye = ulke.UlkeAdi === 'Türkiye';
       const maliyet = parseFloat(ulke.MinMaliyet) || 100;
       const sure = parseInt(ulke.MinSure) || 5;
-      
-      // Optimal ayları belirle
       let optimalAylar = [];
       let yogunluklar = [];
       
       if (isTurkiye) {
-        // Türkiye - tüm yıl ama özellikle hasat sezonu
-        optimalAylar = [3, 4, 5, 6, 7, 8]; // Mart-Ağustos
+        optimalAylar = [3, 4, 5, 6, 7, 8];
         yogunluklar = [1,2,3,4,5,6,7,8,9,10,11,12].map(ay => ({
           ay: ay,
           ayAdi: ayIsimleri[ay-1],
           yogunluk: ay >= 3 && ay <= 8 ? 'yuksek' : 'orta'
         }));
       } else if (maliyet < 100) {
-        // Yakın pazarlar - yaz ve sonbahar
         optimalAylar = [5, 6, 7, 8, 9];
         yogunluklar = [1,2,3,4,5,6,7,8,9,10,11,12].map(ay => ({
           ay: ay,
@@ -3906,7 +3354,6 @@ async function sezonTakvimiPazarBazliController(req, res) {
           yogunluk: ay >= 5 && ay <= 9 ? 'yuksek' : (ay >= 3 && ay <= 11 ? 'orta' : 'dusuk')
         }));
       } else if (maliyet < 200) {
-        // Orta mesafe - pik sezon
         optimalAylar = [6, 7, 8];
         yogunluklar = [1,2,3,4,5,6,7,8,9,10,11,12].map(ay => ({
           ay: ay,
@@ -3914,7 +3361,6 @@ async function sezonTakvimiPazarBazliController(req, res) {
           yogunluk: ay >= 6 && ay <= 8 ? 'yuksek' : (ay >= 4 && ay <= 10 ? 'orta' : 'dusuk')
         }));
       } else {
-        // Uzak pazarlar - sadece pik
         optimalAylar = [6, 7];
         yogunluklar = [1,2,3,4,5,6,7,8,9,10,11,12].map(ay => ({
           ay: ay,
@@ -3949,10 +3395,6 @@ async function sezonTakvimiPazarBazliController(req, res) {
   }
 }
 
-/**
- * Sezon Takvimi Optimizasyon Controller
- * Belirli ay için detaylı öneri
- */
 async function sezonTakvimiOptimizasyonController(req, res) {
   try {
     const { ay } = req.query;
@@ -3960,43 +3402,35 @@ async function sezonTakvimiOptimizasyonController(req, res) {
     
     const ayIsimleri = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
                         'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-    
-    // Bu ay için mevsimsel veri
     const [mevsimsel] = await pool.execute(`
       SELECT AVG(TahminiTalep_Ton) as Talep, AVG(OrtalamaHalFiyat_TL) as Fiyat
       FROM il_sezonsal_ek_veri WHERE Ay = ?
     `, [secilenAy]);
-    
-    // Kapasite
     const [kapasite] = await pool.execute(`
       SELECT SUM(MevcutKapasite_Ton) as Kapasite FROM uretim_alanlari
     `);
     const aylikKapasite = (parseFloat(kapasite[0]?.Kapasite) || 100) / 12;
-    
-    // Sezon belirleme (önce sezon belirle, sonra ülke filtrele)
     let sezon = '';
     let oneri = '';
-    let maliyetEsigi = 500; // Varsayılan: tüm pazarlar
+    let maliyetEsigi = 500;
     
     if (secilenAy >= 3 && secilenAy <= 5) {
       sezon = 'İlkbahar';
       oneri = 'Hasat sezonu başlangıcı. Taze ürün ihracatına odaklanın. Türkiye ve yakın pazarlara öncelik verin.';
-      maliyetEsigi = 200; // Yakın + orta mesafe pazarlar
+      maliyetEsigi = 200;
     } else if (secilenAy >= 6 && secilenAy <= 8) {
       sezon = 'Yaz';
       oneri = 'Pik sezon! Tüm pazarlara maksimum sevkiyat yapın. Lojistik kapasitesini artırın.';
-      maliyetEsigi = 600; // Tüm pazarlar dahil
+      maliyetEsigi = 600;
     } else if (secilenAy >= 9 && secilenAy <= 11) {
       sezon = 'Sonbahar';
       oneri = 'Hasat sonu. Depolama kapasitesini değerlendirin. Dondurulmuş ürün oranını artırın.';
-      maliyetEsigi = 350; // Orta mesafe pazarlar
+      maliyetEsigi = 350;
     } else {
       sezon = 'Kış';
       oneri = 'Düşük sezon. Stoktan satış yapın. Yakın pazarlara dondurulmuş ürün gönderin.';
-      maliyetEsigi = 200; // Sadece yakın pazarlar (düşük lojistik)
+      maliyetEsigi = 200;
     }
-    
-    // Ülkeler ve lojistik - sezona göre filtreleme
     const [ulkeler] = await pool.execute(`
       SELECT 
         u.UlkeID, u.UlkeAdi,
@@ -4013,8 +3447,6 @@ async function sezonTakvimiOptimizasyonController(req, res) {
         MIN(l.BirimMaliyet_USD) ASC,
         Talep DESC
     `, [maliyetEsigi]);
-    
-    // Önerilen dağılım
     const dagilim = ulkeler.slice(0, 5).map((u, idx) => {
       const isTurkiye = u.UlkeAdi === 'Türkiye';
       let oran = 0;
@@ -4068,6 +3500,16 @@ module.exports = {
   kurSimulasyonController,
   canliKurGetirController,
   kurRiskiDashboardController,
+  uretimAlanlariListeleController,
+  uretimAlaniGetirController,
+  uretimAlaniOlusturController,
+  uretimAlaniGuncelleController,
+  uretimAlaniSilController,
+  tedarikciSozlesmeleriListeleController,
+  tedarikciSozlesmeGetirController,
+  tedarikciSozlesmeOlusturController,
+  tedarikciSozlesmeGuncelleController,
+  tedarikciSozlesmeSilController,
   fiyatOptimizasyonController,
   talepYogunlukHaritasiController,
   vergiTipleriController,
@@ -4102,18 +3544,15 @@ module.exports = {
   depolamaVerileriController,
   depolamaSimulasyonController,
   piyasayaSurmeZamaniController,
-  // 10. Lojistik Yöntem Seçimi
   lojistikUlkeListesiController,
   lojistikSirketListesiController,
   lojistikAnalizController,
   lojistikKarsilastirmaController,
   lojistikKPIController,
-  // 11. İhracat Sezon Takvimi
   sezonTakvimiKPIController,
   sezonTakvimiAylikController,
   sezonTakvimiPazarBazliController,
   sezonTakvimiOptimizasyonController,
-  // Dashboard Endpoints (Ana Sayfa için)
   kurRiskiDashboardController
 };
 

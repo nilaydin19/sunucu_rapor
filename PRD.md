@@ -68,10 +68,7 @@ kds/
 │   ├── js/
 │   └── images/
 │
-└── sql/                     # SQL scriptleri
-    ├── views.sql            # View tanımlamaları
-    ├── stored_procedures.sql # Stored procedure tanımlamaları
-    └── schema.sql           # Veritabanı şeması
+
 ```
 
 ---
@@ -384,26 +381,7 @@ kds/
 
 ### Faz 2: Veritabanı Katmanı (2-3 Hafta)
 
-- [ ] Tüm View'ları oluştur (`sql/views.sql`):
-  - [ ] `V_MevcutMaliyetKurEtkisi`
-  - [ ] `V_TalepYoğunlukHaritası`
-  - [ ] `V_UrunBazliVergiMaliyeti`
-  - [ ] `V_SabitlemeKarlilik`
-  - [ ] `V_SertifikaMaliyetDagilimi`
-  - [ ] `V_UlkeBazliLojistikSecenekleri`
-  - [ ] `V_MekansalTalep`
-  - [ ] `V_UlkeTalepAnalizi`
-
-- [ ] Tüm Stored Procedure'ları oluştur (`sql/stored_procedures.sql`):
-  - [ ] `sp_HedgeSimulasyonu`
-  - [ ] `sp_OptimalFiyatHesapla`
-  - [ ] `sp_VergiSimulasyonVerisi`
-  - [ ] `sp_PazarRiskSkoruHesapla`
-  - [ ] `sp_KapasiteIhtiyaci`
-  - [ ] `sp_OptimalUrunFormuOranı`
-  - [ ] `sp_OptimalDepolamaSuresi`
-  - [ ] `sp_OptimalLojistikKiyaslama`
-  - [ ] `sp_UlkeGirisKarari`
+- [ ] View ve stored procedure ihtiyaclarini veritabaninda yonet
 
 - [ ] Model dosyalarını oluştur (`models/`):
   - [ ] `KurModel.js`
@@ -505,32 +483,18 @@ CREATE DATABASE kds_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 # Veritabanını seç
 USE kds_db;
-
-# SQL dosyasını yükle
-SOURCE /path/to/your/schema.sql;
-SOURCE /path/to/your/views.sql;
-SOURCE /path/to/your/stored_procedures.sql;
 ```
 
 ### Yöntem 2: MySQL Workbench ile
 
 1. MySQL Workbench'i aç
 2. Server'a bağlan
-3. File → Open SQL Script → `schema.sql` dosyasını seç
-4. Execute butonuna tıkla
-5. Aynı işlemi `views.sql` ve `stored_procedures.sql` için tekrarla
+3. File → Open SQL Script
 
 ### Yöntem 3: phpMyAdmin ile
 
 1. phpMyAdmin'i aç
 2. Yeni veritabanı oluştur: `kds_db`
-3. Import sekmesine git
-4. SQL dosyasını seç ve yükle
-5. Her dosya için tekrarla
-
-### Yöntem 4: Node.js Script ile (Önerilen)
-
-Projeye `sql/load-database.js` script'i eklenecek ve bu script ile veritabanı yüklenecek.
 
 ---
 

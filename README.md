@@ -1,72 +1,124 @@
 # Karar Destek Sistemi (KDS)
 
-Işıklılar Firması İhracat Müdürü için geliştirilmiş karar destek sistemi.
+Node.js (Express) ve MySQL ile gelistirilmis karar destek web uygulamasi.
 
-## Proje Hakkında
+## Proje Aciklamasi
 
-Bu proje, Mısır'dan çilek ihracatı yapan Işıklılar firması için 6-12 aylık taktiksel kararları desteklemek amacıyla geliştirilmiştir.
+Bu proje, cilek ihracati yapan bir firmanin ihracat kararlarini desteklemek icin gelistirilmistir.
+Sistem; kur riski, fiyatlandirma, vergi, pazar onceliklendirme, sozlesmeler,
+uretim kapasitesi, sertifikasyon, urun formu, depolama, lojistik, sezon takvimi
+modullerini ve bir dashboard ekranini icerir.
 
-## Teknolojiler
+## Senaryo
 
-- **Backend:** Node.js, Express.js
-- **Veritabanı:** MySQL
-- **Frontend:** HTML, CSS, JavaScript
-- **Görselleştirme:** Chart.js, Leaflet.js (haritalar için)
+Firma, 6-12 aylik zaman araliginda taktik kararlarini degerlendirmek istemektedir.
+Sistem, farkli senaryolari simule etmeye ve sonuclari karsilastirmaya yardimci olur.
+
+## Teknoloji Yigini
+
+- Backend: Node.js, Express
+- Database: MySQL
+- Frontend: HTML/CSS/JS (served from `views/`)
 
 ## Kurulum
 
-### 1. Bağımlılıkları Yükle
+### 1) Bagimliliklari yukle
 
 ```bash
 npm install
 ```
 
-### 2. Ortam Değişkenlerini Ayarla
+### 2) Ortam degiskenlerini ayarla
 
-`.env.example` dosyasını kopyalayıp `.env` olarak kaydedin ve veritabanı bilgilerinizi girin:
+`.env.example` dosyasindan `.env` olustur ve DB bilgilerini gir.
 
 ```bash
-cp .env.example .env
+copy .env.example .env
 ```
 
-### 3. Veritabanını Yükle
-
-Veritabanı yükleme yöntemleri için `VERITABANI_YUKLEME.md` dosyasına bakın.
-
-### 4. Uygulamayı Başlat
+### 3) Sunucuyu baslat
 
 ```bash
-# Development mode (nodemon ile)
-npm run dev
-
-# Production mode
 npm start
 ```
 
-Uygulama `http://localhost:3000` adresinde çalışacaktır.
+Sunucu su adreste calisir:
 
-## Proje Yapısı
+- http://localhost:3000
 
+## Klasor Yapisi (MVC)
+
+```text
+canhoca/
+|-- app.js
+|-- controllers/
+|-- routers/
+|-- services/
+|-- models/
+|-- db/
+|-- utils/
+|-- views/
+|-- public/
 ```
-kds/
-├── app.js                 # Ana uygulama dosyası
-├── db/                    # Veritabanı bağlantıları
-├── models/                # Veritabanı modelleri
-├── controllers/           # İş mantığı kontrolcüleri
-├── routers/               # Route tanımlamaları
-├── middlewares/           # Middleware fonksiyonları
-├── utils/                 # Yardımcı fonksiyonlar
-├── views/                 # Frontend dosyaları
-├── public/                # Statik dosyalar
-└── sql/                   # SQL scriptleri
-```
 
-## API Endpoints
+## API Endpoint Listesi
 
-Detaylı API dokümantasyonu için `PRD.md` dosyasına bakın.
+Base prefix: `/api`
 
-## Lisans
+### Health
 
-Bu proje okul projesi olarak geliştirilmiştir.
+- GET `/health`
+- GET `/db/test`
 
+### REST CRUD (eklendi)
+
+Uretim Alanlari:
+
+- GET `/uretim-alanlari`
+- GET `/uretim-alanlari/:id`
+- POST `/uretim-alanlari`
+- PUT `/uretim-alanlari/:id`
+- DELETE `/uretim-alanlari/:id`
+
+Tedarikci Sozlesmeleri:
+
+- GET `/tedarikci-sozlesmeleri`
+- GET `/tedarikci-sozlesmeleri/:id`
+- POST `/tedarikci-sozlesmeleri`
+- PUT `/tedarikci-sozlesmeleri/:id`
+- DELETE `/tedarikci-sozlesmeleri/:id`
+
+### Mevcut Modul Endpoint'leri (secili)
+
+- GET `/kur/canli`
+- POST `/kur/simulasyon`
+- GET `/kur-riski/dashboard`
+
+- GET `/fiyat/talep-harita`
+- GET `/fiyat/optimizasyon/:ilId`
+
+- GET `/vergi/tipleri`
+- GET `/vergi/mevcut-oranlar`
+- POST `/vergi/simulasyon`
+
+- GET `/pazar/onceliklendirme`
+- GET `/pazar/detay/:ulkeId`
+
+- GET `/sozlesme/liste`
+- GET `/sozlesme/finansman/:sozlesmeId`
+- GET `/sozlesme/mevsimsel/:sozlesmeId`
+
+Daha fazla endpoint `routers/routers.js` icinde bulunur.
+
+## ER Diagram
+
+ER diyagram kaynagi Mermaid olarak verilmistir:
+
+- `docs/er_diagram.mmd`
+
+PNG/PDF olarak cikti almak icin:
+
+- Open https://mermaid.live
+- Dosya icerigini yapistir
+- PNG veya PDF olarak export et
 

@@ -1,36 +1,19 @@
-/**
- * MySQL Veritabanı Bağlantı Yönetimi
- * 
- * Connection pool kullanarak veritabanı bağlantılarını yönetir.
- */
+
 
 require('dotenv').config();
-const mysql = require('mysql2');
-
-// Veritabanı bağlantı bilgileri
-const dbConfig = {
+const mysql = require('mysql2');const dbConfig = {
   host: process.env.DB_HOST || 'localhost',
   port: process.env.DB_PORT || 3306,
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'kds_cilek_ihracat',
   waitForConnections: true,
-  connectionLimit: 10, // Maksimum bağlantı sayısı
+  connectionLimit: 10,
   queueLimit: 0,
   enableKeepAlive: true,
   keepAliveInitialDelay: 0
-};
+};const pool = mysql.createPool(dbConfig);const promisePool = pool.promise();
 
-// Connection pool oluştur
-const pool = mysql.createPool(dbConfig);
-
-// Promise tabanlı pool
-const promisePool = pool.promise();
-
-/**
- * Veritabanı bağlantısını test et
- * @returns {Promise<boolean>} Bağlantı başarılı ise true
- */
 async function testConnection() {
   try {
     const [rows] = await promisePool.query('SELECT 1 as test');
@@ -42,10 +25,6 @@ async function testConnection() {
   }
 }
 
-/**
- * Veritabanı bilgilerini getir
- * @returns {Promise<Object>} Veritabanı bilgileri
- */
 async function getDatabaseInfo() {
   try {
     const [tables] = await promisePool.query('SHOW TABLES');
@@ -67,10 +46,7 @@ async function getDatabaseInfo() {
       error: error.message
     };
   }
-}
-
-// Uygulama kapanırken pool'u kapat
-process.on('SIGINT', () => {
+}process.on('SIGINT', () => {
   pool.end((err) => {
     if (err) {
       console.error('Pool kapatılırken hata:', err);
