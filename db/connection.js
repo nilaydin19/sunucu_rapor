@@ -1,18 +1,29 @@
 
 
 require('dotenv').config();
-const mysql = require('mysql2');const dbConfig = {
+const mysql = require('mysql2');
+
+
+const dbConfig = {
   host: process.env.DB_HOST || 'localhost',
   port: process.env.DB_PORT || 3306,
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'kds_cilek_ihracat',
   waitForConnections: true,
-  connectionLimit: 10,
+  connectionLimit: 10, 
   queueLimit: 0,
   enableKeepAlive: true,
   keepAliveInitialDelay: 0
-};const pool = mysql.createPool(dbConfig);const promisePool = pool.promise();
+};
+
+
+const pool = mysql.createPool(dbConfig);
+
+
+const promisePool = pool.promise();
+
+
 
 async function testConnection() {
   try {
@@ -25,6 +36,8 @@ async function testConnection() {
   }
 }
 
+
+ 
 async function getDatabaseInfo() {
   try {
     const [tables] = await promisePool.query('SHOW TABLES');
@@ -46,7 +59,10 @@ async function getDatabaseInfo() {
       error: error.message
     };
   }
-}process.on('SIGINT', () => {
+}
+
+
+process.on('SIGINT', () => {
   pool.end((err) => {
     if (err) {
       console.error('Pool kapatılırken hata:', err);

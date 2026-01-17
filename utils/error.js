@@ -1,7 +1,9 @@
 
-
 function errorHandler(err, req, res, next) {
-  console.error('❌ Hata:', err);  if (err.code === 'ER_ACCESS_DENIED_ERROR') {
+  console.error('❌ Hata:', err);
+
+  
+  if (err.code === 'ER_ACCESS_DENIED_ERROR') {
     return res.status(500).json({
       error: 'Veritabanı erişim hatası',
       message: 'Veritabanı kullanıcı adı veya şifresi hatalı',
@@ -23,7 +25,10 @@ function errorHandler(err, req, res, next) {
       message: err.message,
       code: err.code
     });
-  }  const statusCode = err.statusCode || 500;
+  }
+
+  
+  const statusCode = err.statusCode || 500;
   const message = err.message || 'Sunucu hatası oluştu';
 
   res.status(statusCode).json({
@@ -32,6 +37,7 @@ function errorHandler(err, req, res, next) {
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
   });
 }
+
 
 function notFoundHandler(req, res, next) {
   res.status(404).json({
@@ -45,4 +51,5 @@ module.exports = {
   errorHandler,
   notFoundHandler
 };
+
 
