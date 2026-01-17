@@ -110,6 +110,5 @@ Tedarikci Sozlesmeleri:
 
 Daha fazla endpoint `routers/routers.js` icinde bulunur.
 
-## ER Diagram
 
 

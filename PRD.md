@@ -363,7 +363,7 @@ kds/
 
 ---
 
-## Yapılacaklar Listesi (Implementation Steps)
+
 
 ### Faz 1: Proje Kurulumu ve Temel Yapı (1-2 Hafta)
 
@@ -468,51 +468,6 @@ kds/
 - [ ] Proje sunum hazırlığı
 - [ ] Kod temizliği ve yorum satırları
 
----
 
-## Veritabanı Yükleme Talimatları
-
-### Yöntem 1: MySQL Komut Satırı ile
-
-```bash
-# MySQL'e bağlan
-mysql -u root -p
-
-# Veritabanı oluştur (eğer yoksa)
-CREATE DATABASE kds_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-# Veritabanını seç
-USE kds_db;
-```
-
-### Yöntem 2: MySQL Workbench ile
-
-1. MySQL Workbench'i aç
-2. Server'a bağlan
-3. File → Open SQL Script
-
-### Yöntem 3: phpMyAdmin ile
-
-1. phpMyAdmin'i aç
-2. Yeni veritabanı oluştur: `kds_db`
-
----
-
-## Notlar
-
-- Proje okul projesi olduğu için klasik Node.js yapısı kullanılacak
-- Power BI modelinden ilham alınacak ancak OLAP olmayan dinamik özellikler eklenecek
-- Tüm kararlar 6-12 aylık taktiksel kararlar için tasarlanmıştır
-- Dashboard'lar interaktif ve what-if analizi yapabilmelidir
-- Veritabanı bağlantıları kurulduktan sonra kontrol edilecektir
-
----
-
-## Sonraki Adımlar
-
-1. ✅ PRD.md dosyası oluşturuldu
-2. ⏳ Proje yapısı oluşturulacak
-3. ⏳ Veritabanı bağlantıları kurulacak ve test edilecek
-4. ⏳ Modüller sırayla geliştirilecek
 
 
